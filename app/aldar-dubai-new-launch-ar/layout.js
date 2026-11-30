@@ -1,28 +1,29 @@
-import { Amiri, Cairo } from "next/font/google";
+import { Alexandria, Cairo } from "next/font/google";
+import content from "./content";
 
-const amiri = Amiri({
-  subsets: ["arabic"],
-  weight: ["400", "700"],
+const alexandria = Alexandria({
+  subsets: ["arabic", "latin"],
+  weight: ["300", "400"],
   variable: "--font-display",
   display: "swap",
 });
 
 const cairo = Cairo({
-  subsets: ["arabic"],
+  subsets: ["arabic", "latin"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-body",
   display: "swap",
 });
 
-const OG_IMAGE = "/assets/aldar-dubai-launch/images/masterplan-pin.webp";
+const OG_IMAGE = "/assets/aldar-dubai-launch/grounds/og-the-grounds.jpg";
 const PAGE_URL = "https://www.dnkre.com/aldar-dubai-new-launch-ar";
 
 export const metadata = {
-  title: "The Grounds من ألدار في دبي | تاون هاوس وفيلات وخطة الدفع",
+  title: "The Grounds من ألدار في دبي | تاون هاوس من 2.65 مليون درهم",
   description:
-    "اكتشف The Grounds من ألدار، إطلاق سكني جديد في دبي، بتاون هاوس بثلاث غرف نوم من 2.875 مليون درهم، وفيلات من 3.95 مليون درهم، وخطة دفع 55/45.",
+    "The Grounds من ألدار بالقرب من واحة دبي للسيليكون: تاون هاوس 3 و4 غرف نوم من 2.65 مليون درهم، وفيلات شبه منفصلة ومستقلة. دفعة أولى 5% وخطة دفع 60/40.",
   keywords:
-    "The Grounds by Aldar, The Grounds من ألدار, إطلاق ألدار دبي, تاون هاوس ألدار دبي, فيلات ألدار دبي, شارع العين E66, فيلات واحة دبي للسيليكون, تاون هاوس مدينة الأكاديميين, خطة دفع ألدار 55/45",
+    "The Grounds by Aldar, The Grounds من ألدار, تاون هاوس ألدار دبي, فيلات ألدار دبي, فيلات شبه منفصلة دبي, تاون هاوس واحة دبي للسيليكون, دبي القابضة ألدار, خطة دفع 60/40",
   icons: {
     icon: [
       { url: "/assets/aldar-dubai-launch/logos/logo-aldar-ink.svg", type: "image/svg+xml" },
@@ -31,9 +32,9 @@ export const metadata = {
     apple: "/assets/aldar-dubai-launch/logos/logo-aldar-ink.svg",
   },
   openGraph: {
-    title: "The Grounds من ألدار في دبي | تاون هاوس وفيلات وخطة الدفع",
+    title: "The Grounds من ألدار في دبي | تاون هاوس من 2.65 مليون درهم",
     description:
-      "تاون هاوس بثلاث غرف نوم من 2.875 مليون درهم، وفيلات من 3.95 مليون درهم. خطة دفع معلنة 55/45. سجّل اهتمامك مع DNK العقارية.",
+      "تاون هاوس 3 و4 غرف نوم من 2.65 مليون درهم، وفيلات شبه منفصلة ومستقلة. دفعة أولى 5% وخطة دفع 60/40. سجّل اهتمامك مع DNK العقارية.",
     url: PAGE_URL,
     siteName: "DNK Real Estate",
     type: "website",
@@ -41,17 +42,17 @@ export const metadata = {
     images: [
       {
         url: OG_IMAGE,
-        width: 940,
-        height: 1015,
-        alt: "The Grounds من ألدار في دبي — تصميم تخيلي معلن للمخطط الرئيسي",
+        width: 1200,
+        height: 630,
+        alt: "عدّاؤون على مسار مضاء بين حدائق The Grounds من ألدار",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "The Grounds من ألدار في دبي | تاون هاوس وفيلات وخطة الدفع",
+    title: "The Grounds من ألدار في دبي | تاون هاوس من 2.65 مليون درهم",
     description:
-      "تاون هاوس بثلاث غرف نوم من 2.875 مليون درهم، وفيلات من 3.95 مليون درهم. خطة دفع معلنة 55/45.",
+      "تاون هاوس 3 و4 غرف نوم من 2.65 مليون درهم، وفيلات شبه منفصلة ومستقلة. دفعة أولى 5% وخطة دفع 60/40.",
     images: [OG_IMAGE],
   },
   alternates: {
@@ -78,7 +79,7 @@ const jsonLdSchema = {
   "@type": "Product",
   name: "The Grounds من ألدار",
   description:
-    "The Grounds من ألدار إطلاق سكني جديد في دبي يضم تاون هاوس بثلاث غرف نوم من 2.875 مليون درهم وفيلات بثلاث غرف نوم من 3.95 مليون درهم، مع خطة دفع 55/45. موقع المشروع النهائي ومواصفاته تخضع لتأكيد المطوّر.",
+    "The Grounds من ألدار مشروع سكني جديد بالقرب من واحة دبي للسيليكون بالشراكة مع دبي القابضة، ويضم تاون هاوس بثلاث وأربع غرف نوم، وفيلات شبه منفصلة بأربع غرف نوم، وفيلات مستقلة بثلاث وأربع غرف نوم.",
   url: PAGE_URL,
   image: `https://www.dnkre.com${OG_IMAGE}`,
   brand: {
@@ -86,12 +87,12 @@ const jsonLdSchema = {
     name: "ألدار",
   },
   additionalProperty: [
-    { "@type": "PropertyValue", name: "أنواع الوحدات", value: "تاون هاوس وفيلات بثلاث غرف نوم" },
-    { "@type": "PropertyValue", name: "خطة الدفع (المعلنة)", value: "55/45" },
+    { "@type": "PropertyValue", name: "أنواع الوحدات", value: "تاون هاوس 3 و4 غرف نوم، فيلات شبه منفصلة 4 غرف نوم، فيلات مستقلة 3 و4 غرف نوم" },
+    { "@type": "PropertyValue", name: "خطة الدفع", value: "60/40، دفعة أولى 5%" },
   ],
   offers: {
     "@type": "Offer",
-    price: "2875000",
+    price: "2650000",
     priceCurrency: "AED",
     availability: "https://schema.org/PreOrder",
     url: PAGE_URL,
@@ -124,9 +125,19 @@ const breadcrumbSchema = {
   ],
 };
 
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: content.faq.items.map(({ q, a }) => ({
+    "@type": "Question",
+    name: q,
+    acceptedAnswer: { "@type": "Answer", text: a },
+  })),
+};
+
 export default function AldarDubaiNewLaunchArLayout({ children }) {
   return (
-    <div dir="rtl" lang="ar" className={`${amiri.variable} ${cairo.variable}`}>
+    <div dir="rtl" lang="ar" className={`${alexandria.variable} ${cairo.variable}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdSchema) }}
@@ -134,6 +145,10 @@ export default function AldarDubaiNewLaunchArLayout({ children }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
       {children}
     </div>

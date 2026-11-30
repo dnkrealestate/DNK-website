@@ -1,5 +1,6 @@
-import HomeAldarDubaiLaunch from "./components/HomeAldarDubaiLaunch";
+import GroundsLanding from "./components/GroundsLanding";
+import content from "./content";
 
 export default function AldarDubaiNewLaunchPage() {
-  return <HomeAldarDubaiLaunch />;
+  return <GroundsLanding t={content} />;
 }
