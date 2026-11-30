@@ -1,21 +1,14 @@
 import { getProjectById } from '@/services/projectServices';
+import { getCachedProjectList } from '@/services/projectListServer';
 import React from 'react';
 import { getTeamList } from '@/services/teamServices';
-import { URL, WWURL } from '@/url/axios';
+import { WWURL } from '@/url/axios';
 import ProjectDetailClient from './components/ProjectDetailClient';
 import { getCreatedTime } from '@/utils/projectSort';
 
 // Utility function to generate slug
 function generateSlug(name) {
   return name.replace(/\s+/g, '-').toLowerCase();
-}
-
-async function fetchProjects() {
-  const res = await fetch(`${URL}task/get-task-public`, {
-    next: { revalidate: 60 },
-  });
-  const data = await res.json();
-  return data.success ? data.data : [];
 }
 
 // Get day number of the year (1–366)
@@ -46,7 +39,7 @@ function pickDailyItemPerProject(list, projectId) {
 
 // Static Paths
 export async function generateStaticParams() {
-  const projects = await fetchProjects();
+  const projects = await getCachedProjectList();
   if (!projects) return [];
 
   return projects.map((project) => ({
@@ -59,7 +52,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
 
-  const projects = await fetchProjects();
+  const projects = await getCachedProjectList();
   const matchedProject = projects.find(
     (p) => generateSlug(p.projectname) === slug
   );
@@ -279,7 +272,7 @@ export default async function ProjectDetail({ params }) {
   let projects = [];
 
   try {
-    const projectsData = await fetchProjects();
+    const projectsData = await getCachedProjectList();
     const matched = projectsData.find(
       (proj) => generateSlug(proj.projectname) === slug
     );
