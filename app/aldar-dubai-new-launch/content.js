@@ -154,7 +154,6 @@ const content = {
       { name: "Downtown Dubai", tag: "Within reach" },
     ],
     alt: "Illustrative aerial render of the community beside Al Ain Road and Sheikh Mohammed Bin Zayed Road",
-    caption: "Illustrative render, not to scale",
     cta: "Request the location map",
   },
   band: { caption: "Al Ghadeer Gardens by Aldar", alt: "Aldar townhouses at golden hour with children cycling past" },
