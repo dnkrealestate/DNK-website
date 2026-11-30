@@ -9,7 +9,7 @@ const DOCUMENTS = [
   {
     icon: IoBookOutline,
     title: "Project Brochure",
-    text: "Everything you need to know about this exceptional new launch.",
+    text: "Everything you need to know about The Grounds by Aldar.",
     image: "/assets/aldar-dubai-launch/images/interior-lifestyle.webp",
     document: "Brochure",
     cta: "Get the Brochure",

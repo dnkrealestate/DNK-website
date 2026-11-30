@@ -109,7 +109,7 @@ export default function AGallery({ onOpenEnquiry }) {
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 bg-white border border-[#E5DECB] rounded-sm p-6 sm:p-7">
           <p className="text-[#5B5547] text-sm leading-relaxed max-w-[520px]">
-            A glimpse of the lifestyle on offer. Register now to be first
+            A glimpse of life at The Grounds by Aldar. Register now to be first
             to receive the complete gallery and official renders as soon
             as they're released by Aldar.
           </p>

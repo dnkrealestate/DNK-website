@@ -25,7 +25,8 @@ export default function ALocation({ onOpenEnquiry }) {
             Connected to the Places That Matter
           </h2>
           <p className="text-white/50 leading-relaxed mb-8 max-w-[480px]">
-            Perfectly positioned near Dubai's most connected corridors
+            The Grounds by Aldar is positioned near Dubai's most connected
+            corridors
             &mdash; register your interest and we'll send you the exact
             project location and site map.
           </p>
@@ -70,7 +71,7 @@ export default function ALocation({ onOpenEnquiry }) {
         >
           <Image
             src="/assets/aldar-dubai-launch/images/masterplan-aerial.webp"
-            alt="Advertised aerial masterplan render showing the community layout"
+            alt="Advertised aerial masterplan render of The Grounds by Aldar showing the community layout"
             fill
             sizes="(max-width: 1024px) 100vw, 50vw"
             className="object-cover"

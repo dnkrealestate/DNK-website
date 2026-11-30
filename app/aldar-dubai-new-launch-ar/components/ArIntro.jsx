@@ -18,7 +18,7 @@ export default function ArIntro() {
           <div className="relative aspect-[940/1015] max-w-[420px] mx-auto rounded-sm overflow-hidden shadow-2xl shadow-black/20 border border-[#101820]/10">
             <Image
               src="/assets/aldar-dubai-launch/images/masterplan-pin.webp"
-              alt="تصميم جوي للمخطط الرئيسي لمجتمع ألدار المعلن، مع تحديد موقعه بدبوس ألدار"
+              alt="تصميم جوي للمخطط الرئيسي لمشروع The Grounds من ألدار، مع تحديد موقعه بدبوس ألدار"
               fill
               sizes="(max-width: 1024px) 60vw, 420px"
               className="object-cover"
@@ -46,7 +46,7 @@ export default function ArIntro() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-[#5B5547] leading-relaxed mb-5 max-w-[480px]"
           >
-            يطرح إطلاق ألدار الجديد والمُعلن في دبي مجموعة من تاون هاوس
+            يقدّم مشروع The Grounds من ألدار في دبي مجموعة من تاون هاوس
             وفيلات بثلاث غرف نوم، في موقع قريب من شارع العين (E66) وشارع
             الشيخ محمد بن زايد (E311)، وعلى مقربة من واحة دبي للسيليكون
             ومدينة الأكاديميين ووسط مدينة دبي.
@@ -58,8 +58,8 @@ export default function ArIntro() {
             transition={{ duration: 0.6, delay: 0.15 }}
             className="text-[#5B5547] leading-relaxed mb-8 max-w-[480px]"
           >
-            يجري حاليًا من قِبل ألدار وضع اللمسات الأخيرة على اسم المشروع
-            النهائي وموقعه ومخططاته ومواصفاته &mdash; سجّل الآن وسيقوم
+            تعمل ألدار حاليًا على وضع اللمسات الأخيرة على موقع المشروع
+            ومخططاته ومواصفاته &mdash; سجّل الآن وسيقوم
             فريقنا بتسليمك كل التفاصيل المؤكدة أولًا بأول.
           </motion.p>
 

@@ -13,7 +13,7 @@ const PRICING = [
 ];
 
 const WHATSAPP_TEXT =
-  "Hello, I am interested in the new Aldar residential launch in Dubai. Please share the latest project details, pricing, floor plans and payment plan.";
+  "Hello, I am interested in The Grounds by Aldar in Dubai. Please share the latest project details, pricing, floor plans and payment plan.";
 
 export default function AHero({ onOpenEnquiry }) {
   return (
@@ -24,17 +24,17 @@ export default function AHero({ onOpenEnquiry }) {
         className="absolute inset-0"
       >
         <Image
-          src="/assets/aldar-dubai-launch/images/aerial-canal-daytime.webp"
-          alt="Aerial view of a waterfront villa community in Dubai with the city skyline in the distance"
+          src="/assets/aldar-dubai-launch/images/the-grounds-hero.webp"
+          alt="Runners on a softly lit track winding through landscaped gardens at The Grounds by Aldar"
           fill
           priority
           sizes="100vw"
-          className="object-cover"
+          className="object-cover object-[72%_center] sm:object-center"
         />
       </motion.div>
 
-      <div className="absolute inset-0 bg-gradient-to-b from-[#071321]/85 via-[#071321]/70 to-[#071321]" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#071321] via-transparent to-[#071321]/50" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#071321]/60 via-[#071321]/25 to-[#071321]/80" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#071321]/75 via-[#071321]/50 to-[#071321]/30 sm:from-[#071321]/85 sm:via-[#071321]/45 sm:to-transparent" />
 
       <div className="relative z-10 h-full max-w-[1320px] mx-auto px-5 sm:px-8 flex flex-col justify-center pt-24 sm:pt-28">
         <motion.div
@@ -45,7 +45,7 @@ export default function AHero({ onOpenEnquiry }) {
         >
           <span className="w-8 h-px bg-[#C6A46A]" />
           <p className="text-[#B7B0A5] text-xs font-semibold tracking-[0.35em] uppercase">
-            Aldar &middot; New Residential Launch &middot; Dubai
+            New Residential Launch &middot; Dubai
           </p>
         </motion.div>
 
@@ -53,9 +53,9 @@ export default function AHero({ onOpenEnquiry }) {
           initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="font-[family-name:var(--font-display)] text-[#F7F3EB] font-medium leading-[1.05] text-4xl sm:text-5xl lg:text-6xl max-w-[760px] mb-6"
+          className="font-[family-name:var(--font-display)] text-[#F7F3EB] !normal-case font-medium leading-[1.05] text-4xl sm:text-5xl lg:text-6xl max-w-[760px] mb-6"
         >
-          Discover a New Standard of Living in Dubai
+          The Grounds by Aldar
         </motion.h1>
 
         <motion.p
@@ -64,9 +64,8 @@ export default function AHero({ onOpenEnquiry }) {
           transition={{ duration: 0.8, delay: 0.5 }}
           className="text-white/70 text-base sm:text-lg max-w-[560px] mb-9 leading-relaxed"
         >
-          Explore an exceptional new residential opportunity featuring
-          three-bedroom townhouses and villas, with an advertised 55/45
-          payment plan.
+          Discover a new standard of living in Dubai, with three-bedroom
+          townhouses and villas and an advertised 55/45 payment plan.
         </motion.p>
 
         <motion.div

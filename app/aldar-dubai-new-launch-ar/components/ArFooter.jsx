@@ -3,7 +3,7 @@ import Image from "next/image";
 import { FaWhatsapp, FaInstagram, FaFacebookF, FaLinkedinIn, FaYoutube, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt } from "react-icons/fa";
 
 const WHATSAPP_TEXT =
-  "مرحباً، أنا مهتم بالإطلاق السكني الجديد من ألدار في دبي";
+  "مرحباً، أنا مهتم بمشروع The Grounds من ألدار في دبي";
 
 const SOCIALS = [
   { icon: FaInstagram, url: "https://www.instagram.com/dnk_re/", label: "Instagram" },
@@ -30,16 +30,16 @@ export default function ArFooter() {
               />
               <span className="flex flex-col leading-none border-r border-white/20 pr-3">
                 <span className="font-[family-name:var(--font-display)] text-white text-base font-semibold tracking-wide">
-                  ألدار
+                  THE GROUNDS
                 </span>
                 <span className="text-[#B7B0A5] text-[0.6rem] tracking-[0.25em] uppercase">
-                  إطلاق جديد &middot; دبي
+                  من ألدار &middot; دبي
                 </span>
               </span>
             </div>
             <p className="text-white/50 text-sm leading-relaxed max-w-[360px] mb-5">
-              تمنحك DNK العقارية وصولاً مبكرًا إلى إطلاق ألدار الجديد
-              والمنتظر بشدة في دبي. سجّل اهتمامك الآن، وأخبرنا بالوحدة
+              تمنحك DNK العقارية وصولاً مبكرًا إلى مشروع
+              The Grounds من ألدار، الإطلاق المنتظر بشدة في دبي. سجّل اهتمامك الآن، وأخبرنا بالوحدة
               التي تفضلها، وكن أول من يحصل على الأسعار والتوافر وعروض
               الإطلاق فور تأكيدها.
             </p>
@@ -97,7 +97,7 @@ export default function ArFooter() {
 
         <div className="pt-8 space-y-3">
           <p className="text-white/35 text-xs leading-relaxed max-w-[900px]">
-            يحظى إطلاق ألدار الجديد في دبي باهتمام مبكر قوي. ومع تأكيد
+            يحظى The Grounds من ألدار في دبي باهتمام مبكر قوي. ومع تأكيد
             التفاصيل النهائية للمشروع، يحرص فريقنا على إبقاء كل مسجل على
             اطلاع أولاً بأول &mdash; سجّل اهتمامك اليوم لتكون في الصدارة
             قبل الإطلاق الرسمي.

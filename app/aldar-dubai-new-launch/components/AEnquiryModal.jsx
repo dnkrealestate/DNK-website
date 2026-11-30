@@ -36,14 +36,14 @@ export default function AEnquiryModal({ open, onClose, context }) {
             </button>
 
             <p className="text-[#C6A46A] text-xs font-bold tracking-[0.2em] uppercase mb-2">
-              {context.eyebrow || "Aldar — New Residential Launch, Dubai"}
+              {context.eyebrow || "The Grounds by Aldar — Dubai"}
             </p>
             <h2 className="font-[family-name:var(--font-display)] text-white font-semibold text-2xl mb-1 pr-8">
               {context.title || "Request Information"}
             </h2>
             <p className="text-white/50 text-xs mb-6 leading-relaxed">
               {context.subtitle ||
-                "Receive the latest available project information, pricing, floor plans and payment details."}
+                "Receive the latest information on The Grounds by Aldar, including pricing, floor plans and payment details."}
             </p>
 
             <AEnquiryForm

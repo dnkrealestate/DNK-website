@@ -4,7 +4,7 @@ import React from "react";
 import { FaWhatsapp } from "react-icons/fa";
 
 const WHATSAPP_TEXT =
-  "Hello, I am interested in the new Aldar residential launch in Dubai. Please share the latest project details, pricing, floor plans and payment plan.";
+  "Hello, I am interested in The Grounds by Aldar in Dubai. Please share the latest project details, pricing, floor plans and payment plan.";
 
 export default function AWhatsAppFloat() {
   return (

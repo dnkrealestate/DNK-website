@@ -20,7 +20,7 @@ const BUDGET_OPTIONS = [
 ];
 
 const WHATSAPP_BASE =
-  "مرحباً، أنا مهتم بالإطلاق السكني الجديد من ألدار في دبي. يرجى إرسال آخر تفاصيل المشروع والأسعار والمخططات وخطة الدفع.";
+  "مرحباً، أنا مهتم بمشروع The Grounds من ألدار في دبي. يرجى إرسال آخر تفاصيل المشروع والأسعار والمخططات وخطة الدفع.";
 
 export default function ArEnquiryForm({
   defaultDocument = "",
@@ -79,7 +79,7 @@ export default function ArEnquiryForm({
     try {
       const commentParts = [
         ...extraFields,
-        "Source: Aldar new launch Dubai landing page (Arabic) (project name unconfirmed)",
+        "Source: The Grounds by Aldar landing page (Arabic) (aldar-dubai-new-launch-ar)",
         ...(gclid ? [`GCLID: ${gclid}`] : []),
       ];
 

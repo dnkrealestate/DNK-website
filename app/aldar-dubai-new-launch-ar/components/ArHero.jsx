@@ -13,7 +13,7 @@ const PRICING = [
 ];
 
 const WHATSAPP_TEXT =
-  "مرحباً، أنا مهتم بالإطلاق السكني الجديد من ألدار في دبي. يرجى إرسال آخر تفاصيل المشروع والأسعار والمخططات وخطة الدفع.";
+  "مرحباً، أنا مهتم بمشروع The Grounds من ألدار في دبي. يرجى إرسال آخر تفاصيل المشروع والأسعار والمخططات وخطة الدفع.";
 
 export default function ArHero({ onOpenEnquiry }) {
   return (
@@ -24,17 +24,17 @@ export default function ArHero({ onOpenEnquiry }) {
         className="absolute inset-0"
       >
         <Image
-          src="/assets/aldar-dubai-launch/images/aerial-canal-daytime.webp"
-          alt="منظر جوي لمجتمع فيلات على الواجهة المائية في دبي مع أفق المدينة في الخلفية"
+          src="/assets/aldar-dubai-launch/images/the-grounds-hero.webp"
+          alt="عدّاؤون على مسار مضاء يمر بين الحدائق في The Grounds من ألدار"
           fill
           priority
           sizes="100vw"
-          className="object-cover"
+          className="object-cover object-[72%_center] sm:object-center"
         />
       </motion.div>
 
-      <div className="absolute inset-0 bg-gradient-to-b from-[#071321]/85 via-[#071321]/70 to-[#071321]" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#071321] via-transparent to-[#071321]/50" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#071321]/60 via-[#071321]/25 to-[#071321]/80" />
+      <div className="absolute inset-0 bg-gradient-to-l from-[#071321]/75 via-[#071321]/50 to-[#071321]/30 sm:from-[#071321]/85 sm:via-[#071321]/45 sm:to-transparent" />
 
       <div className="relative z-10 h-full max-w-[1320px] mx-auto px-5 sm:px-8 flex flex-col justify-center pt-24 sm:pt-28">
         <motion.div
@@ -45,7 +45,7 @@ export default function ArHero({ onOpenEnquiry }) {
         >
           <span className="w-8 h-px bg-[#C6A46A]" />
           <p className="text-[#B7B0A5] text-xs font-semibold tracking-[0.35em] uppercase">
-            ألدار &middot; إطلاق سكني جديد &middot; دبي
+            إطلاق سكني جديد &middot; دبي
           </p>
         </motion.div>
 
@@ -55,7 +55,7 @@ export default function ArHero({ onOpenEnquiry }) {
           transition={{ duration: 0.9, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="font-[family-name:var(--font-display)] text-[#F7F3EB] font-medium leading-[1.2] text-4xl sm:text-5xl lg:text-6xl max-w-[760px] mb-6"
         >
-          اكتشف معيارًا جديدًا للعيش في دبي
+          The Grounds من ألدار
         </motion.h1>
 
         <motion.p
@@ -64,8 +64,8 @@ export default function ArHero({ onOpenEnquiry }) {
           transition={{ duration: 0.8, delay: 0.5 }}
           className="text-white/70 text-base sm:text-lg max-w-[560px] mb-9 leading-relaxed"
         >
-          اكتشف فرصة سكنية استثنائية تضم تاون هاوس وفيلات بثلاث غرف نوم،
-          مع خطة دفع معلنة 55/45.
+          اكتشف معيارًا جديدًا للعيش في دبي مع تاون هاوس وفيلات بثلاث غرف
+          نوم، وخطة دفع معلنة 55/45.
         </motion.p>
 
         <motion.div

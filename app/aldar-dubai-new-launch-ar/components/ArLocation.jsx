@@ -25,7 +25,7 @@ export default function ArLocation({ onOpenEnquiry }) {
             على اتصال بالوجهات التي تهمك
           </h2>
           <p className="text-white/50 leading-relaxed mb-8 max-w-[480px]">
-            موقع مثالي بالقرب من أكثر الممرات ارتباطًا في دبي &mdash;
+            يتمتع The Grounds من ألدار بموقع مثالي بالقرب من أكثر الممرات ارتباطًا في دبي &mdash;
             سجّل اهتمامك وسنرسل لك الموقع الدقيق للمشروع وخريطة الموقع.
           </p>
 
@@ -69,7 +69,7 @@ export default function ArLocation({ onOpenEnquiry }) {
         >
           <Image
             src="/assets/aldar-dubai-launch/images/masterplan-aerial.webp"
-            alt="تصميم جوي معلن يُظهر تخطيط المجتمع"
+            alt="تصميم جوي معلن يُظهر تخطيط مجتمع The Grounds من ألدار"
             fill
             sizes="(max-width: 1024px) 100vw, 50vw"
             className="object-cover"

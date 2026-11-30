@@ -18,11 +18,11 @@ const OG_IMAGE = "/assets/aldar-dubai-launch/images/masterplan-pin.webp";
 const PAGE_URL = "https://www.dnkre.com/aldar-dubai-new-launch-ar";
 
 export const metadata = {
-  title: "إطلاق ألدار الجديد في دبي | تاون هاوس وفيلات وخطة الدفع",
+  title: "The Grounds من ألدار في دبي | تاون هاوس وفيلات وخطة الدفع",
   description:
-    "اكتشف إطلاق ألدار السكني الجديد والمعلن في دبي، بتاون هاوس بثلاث غرف نوم من 2.875 مليون درهم، وفيلات من 3.95 مليون درهم، وخطة دفع 55/45.",
+    "اكتشف The Grounds من ألدار، إطلاق سكني جديد في دبي، بتاون هاوس بثلاث غرف نوم من 2.875 مليون درهم، وفيلات من 3.95 مليون درهم، وخطة دفع 55/45.",
   keywords:
-    "إطلاق ألدار دبي, تاون هاوس ألدار دبي, فيلات ألدار دبي, شارع العين E66, فيلات واحة دبي للسيليكون, تاون هاوس مدينة الأكاديميين, خطة دفع ألدار 55/45",
+    "The Grounds by Aldar, The Grounds من ألدار, إطلاق ألدار دبي, تاون هاوس ألدار دبي, فيلات ألدار دبي, شارع العين E66, فيلات واحة دبي للسيليكون, تاون هاوس مدينة الأكاديميين, خطة دفع ألدار 55/45",
   icons: {
     icon: [
       { url: "/assets/aldar-dubai-launch/logos/logo-aldar-ink.svg", type: "image/svg+xml" },
@@ -31,7 +31,7 @@ export const metadata = {
     apple: "/assets/aldar-dubai-launch/logos/logo-aldar-ink.svg",
   },
   openGraph: {
-    title: "إطلاق ألدار الجديد في دبي | تاون هاوس وفيلات وخطة الدفع",
+    title: "The Grounds من ألدار في دبي | تاون هاوس وفيلات وخطة الدفع",
     description:
       "تاون هاوس بثلاث غرف نوم من 2.875 مليون درهم، وفيلات من 3.95 مليون درهم. خطة دفع معلنة 55/45. سجّل اهتمامك مع DNK العقارية.",
     url: PAGE_URL,
@@ -43,13 +43,13 @@ export const metadata = {
         url: OG_IMAGE,
         width: 940,
         height: 1015,
-        alt: "إطلاق ألدار السكني الجديد في دبي — تصميم تخيلي معلن للمخطط الرئيسي",
+        alt: "The Grounds من ألدار في دبي — تصميم تخيلي معلن للمخطط الرئيسي",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "إطلاق ألدار الجديد في دبي | تاون هاوس وفيلات وخطة الدفع",
+    title: "The Grounds من ألدار في دبي | تاون هاوس وفيلات وخطة الدفع",
     description:
       "تاون هاوس بثلاث غرف نوم من 2.875 مليون درهم، وفيلات من 3.95 مليون درهم. خطة دفع معلنة 55/45.",
     images: [OG_IMAGE],
@@ -76,9 +76,9 @@ export const metadata = {
 const jsonLdSchema = {
   "@context": "https://schema.org",
   "@type": "Product",
-  name: "إطلاق ألدار السكني الجديد في دبي",
+  name: "The Grounds من ألدار",
   description:
-    "إطلاق سكني جديد ومعلن من ألدار في دبي يضم تاون هاوس بثلاث غرف نوم من 2.875 مليون درهم وفيلات بثلاث غرف نوم من 3.95 مليون درهم، مع خطة دفع 55/45. اسم المشروع النهائي وموقعه ومواصفاته تخضع لتأكيد المطوّر.",
+    "The Grounds من ألدار إطلاق سكني جديد في دبي يضم تاون هاوس بثلاث غرف نوم من 2.875 مليون درهم وفيلات بثلاث غرف نوم من 3.95 مليون درهم، مع خطة دفع 55/45. موقع المشروع النهائي ومواصفاته تخضع لتأكيد المطوّر.",
   url: PAGE_URL,
   image: `https://www.dnkre.com${OG_IMAGE}`,
   brand: {
@@ -118,7 +118,7 @@ const breadcrumbSchema = {
     {
       "@type": "ListItem",
       position: 2,
-      name: "إطلاق ألدار الجديد في دبي",
+      name: "The Grounds من ألدار",
       item: PAGE_URL,
     },
   ],

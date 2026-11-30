@@ -9,7 +9,7 @@ const DOCUMENTS = [
   {
     icon: IoBookOutline,
     title: "كتيب المشروع",
-    text: "كل ما تحتاج معرفته عن هذا الإطلاق الجديد الاستثنائي.",
+    text: "كل ما تحتاج معرفته عن مشروع The Grounds من ألدار.",
     image: "/assets/aldar-dubai-launch/images/interior-lifestyle.webp",
     document: "Brochure",
     cta: "الحصول على الكتيب",

@@ -36,14 +36,14 @@ export default function ArEnquiryModal({ open, onClose, context }) {
             </button>
 
             <p className="text-[#C6A46A] text-xs font-bold tracking-[0.2em] uppercase mb-2">
-              {context.eyebrow || "ألدار — إطلاق سكني جديد، دبي"}
+              {context.eyebrow || "The Grounds من ألدار — دبي"}
             </p>
             <h2 className="font-[family-name:var(--font-display)] text-white font-semibold text-2xl mb-1 pl-8">
               {context.title || "طلب معلومات"}
             </h2>
             <p className="text-white/50 text-xs mb-6 leading-relaxed">
               {context.subtitle ||
-                "احصل على أحدث معلومات المشروع والأسعار والمخططات وتفاصيل الدفع المتاحة."}
+                "احصل على أحدث معلومات The Grounds من ألدار والأسعار والمخططات وتفاصيل الدفع المتاحة."}
             </p>
 
             <ArEnquiryForm

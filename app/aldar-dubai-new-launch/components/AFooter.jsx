@@ -27,16 +27,16 @@ export default function AFooter() {
               />
               <span className="flex flex-col leading-none border-l border-white/20 pl-3">
                 <span className="font-[family-name:var(--font-display)] text-white text-base font-semibold tracking-wide">
-                  ALDAR
+                  THE GROUNDS
                 </span>
                 <span className="text-[#B7B0A5] text-[0.6rem] tracking-[0.25em] uppercase">
-                  New Launch &middot; Dubai
+                  By Aldar &middot; Dubai
                 </span>
               </span>
             </div>
             <p className="text-white/50 text-sm leading-relaxed max-w-[360px] mb-5">
-              DNK Real Estate is bringing you early access to Aldar's
-              highly anticipated new launch in Dubai. Register your
+              DNK Real Estate is bringing you early access to The Grounds by
+              Aldar, a highly anticipated new launch in Dubai. Register your
               interest now, tell us your preferred unit, and be first in
               line for pricing, availability and launch offers as they're
               confirmed.
@@ -81,7 +81,7 @@ export default function AFooter() {
               <li className="flex items-center gap-3">
                 <FaWhatsapp className="text-[#25D366] flex-shrink-0" />
                 <a
-                  href="https://wa.me/+971555769195?text=Hello,%20I%20am%20interested%20in%20the%20new%20Aldar%20residential%20launch%20in%20Dubai"
+                  href="https://wa.me/+971555769195?text=Hello,%20I%20am%20interested%20in%20The%20Grounds%20by%20Aldar%20in%20Dubai"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-white/50 hover:text-white text-sm transition-colors"
@@ -95,7 +95,7 @@ export default function AFooter() {
 
         <div className="pt-8 space-y-3">
           <p className="text-white/35 text-xs leading-relaxed max-w-[900px]">
-            Aldar's new Dubai launch is generating strong early interest.
+            The Grounds by Aldar is generating strong early interest.
             As final project details are confirmed, our team keeps every
             registered enquirer updated first &mdash; register your
             interest today to stay ahead of the official release.

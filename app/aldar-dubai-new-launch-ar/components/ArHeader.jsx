@@ -50,10 +50,10 @@ export default function ArHeader({ onOpenEnquiry }) {
           />
           <span className="flex flex-col leading-none border-r border-white/20 pr-3">
             <span className="font-[family-name:var(--font-display)] text-white text-base font-semibold tracking-wide">
-              ألدار
+              THE GROUNDS
             </span>
             <span className="text-[#B7B0A5] text-[0.6rem] tracking-[0.25em] uppercase">
-              إطلاق جديد &middot; دبي
+              من ألدار &middot; دبي
             </span>
           </span>
         </Link>

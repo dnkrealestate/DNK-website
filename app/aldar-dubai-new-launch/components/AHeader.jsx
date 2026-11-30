@@ -50,10 +50,10 @@ export default function AHeader({ onOpenEnquiry }) {
           />
           <span className="flex flex-col leading-none border-l border-white/20 pl-3">
             <span className="font-[family-name:var(--font-display)] text-white text-base font-semibold tracking-wide">
-              ALDAR
+              THE GROUNDS
             </span>
             <span className="text-[#B7B0A5] text-[0.6rem] tracking-[0.25em] uppercase">
-              New Launch &middot; Dubai
+              By Aldar &middot; Dubai
             </span>
           </span>
         </Link>

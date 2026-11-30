@@ -20,7 +20,7 @@ const BUDGET_OPTIONS = [
 ];
 
 const WHATSAPP_BASE =
-  "Hello, I am interested in the new Aldar residential launch in Dubai. Please share the latest project details, pricing, floor plans and payment plan.";
+  "Hello, I am interested in The Grounds by Aldar in Dubai. Please share the latest project details, pricing, floor plans and payment plan.";
 
 export default function AEnquiryForm({
   defaultDocument = "",
@@ -81,7 +81,7 @@ export default function AEnquiryForm({
     try {
       const commentParts = [
         ...extraFields,
-        "Source: Aldar new launch Dubai landing page (project name unconfirmed)",
+        "Source: The Grounds by Aldar landing page (aldar-dubai-new-launch)",
         ...(gclid ? [`GCLID: ${gclid}`] : []),
       ];
 

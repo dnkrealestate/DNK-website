@@ -109,7 +109,7 @@ export default function ArGallery({ onOpenEnquiry }) {
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 bg-white border border-[#E5DECB] rounded-sm p-6 sm:p-7">
           <p className="text-[#5B5547] text-sm leading-relaxed max-w-[520px]">
-            لمحة عن نمط الحياة المتاح. سجّل الآن لتكون أول من يحصل على
+            لمحة عن نمط الحياة في The Grounds من ألدار. سجّل الآن لتكون أول من يحصل على
             المعرض الكامل والتصاميم الرسمية فور إصدارها من ألدار.
           </p>
           <button

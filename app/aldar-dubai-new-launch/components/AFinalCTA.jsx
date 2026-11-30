@@ -33,7 +33,7 @@ export default function AFinalCTA() {
             Request Your Private Project Briefing
           </h2>
           <p className="text-white/60 leading-relaxed mb-8 max-w-[440px]">
-            Receive the latest available project information, pricing,
+            Receive the latest information on The Grounds by Aldar, pricing,
             floor plans and payment details directly from a DNK Real
             Estate advisor &mdash; no obligation.
           </p>

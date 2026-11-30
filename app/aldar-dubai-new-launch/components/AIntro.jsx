@@ -18,7 +18,7 @@ export default function AIntro() {
           <div className="relative aspect-[940/1015] max-w-[420px] mx-auto rounded-sm overflow-hidden shadow-2xl shadow-black/20 border border-[#101820]/10">
             <Image
               src="/assets/aldar-dubai-launch/images/masterplan-pin.webp"
-              alt="Aerial masterplan render of the advertised Aldar community, marked with the Aldar pin"
+              alt="Aerial masterplan render of The Grounds by Aldar, marked with the Aldar pin"
               fill
               sizes="(max-width: 1024px) 60vw, 420px"
               className="object-cover"
@@ -51,8 +51,8 @@ export default function AIntro() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-[#5B5547] leading-relaxed mb-5 max-w-[480px]"
           >
-            Aldar's newly advertised Dubai launch brings a choice of
-            three-bedroom townhouses and villas to market, positioned near
+            The Grounds by Aldar brings a choice of three-bedroom
+            townhouses and villas to market, positioned near
             Al Ain Road (E66) and Sheikh Mohammed Bin Zayed Road (E311),
             within reach of Dubai Silicon Oasis, Academic City and Downtown
             Dubai.
@@ -64,7 +64,7 @@ export default function AIntro() {
             transition={{ duration: 0.6, delay: 0.15 }}
             className="text-[#5B5547] leading-relaxed mb-8 max-w-[480px]"
           >
-            Final project name, location, floor plans and specifications
+            Final location, floor plans and specifications
             are being finalized by Aldar &mdash; register now and our team
             will hand-deliver every verified detail to you first.
           </motion.p>

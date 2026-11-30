@@ -10,11 +10,11 @@ const cormorant = Cormorant_Garamond({
 const OG_IMAGE = "/assets/aldar-dubai-launch/images/masterplan-pin.webp";
 
 export const metadata = {
-  title: "Aldar New Launch in Dubai | Villas, Townhouses & Payment Plan",
+  title: "The Grounds by Aldar, Dubai | Villas, Townhouses & Payment Plan",
   description:
-    "Explore Aldar's advertised new residential launch in Dubai, with three-bedroom townhouses from AED 2.875M, villas from AED 3.95M, and a 55/45 payment plan.",
+    "Explore The Grounds by Aldar, a new residential launch in Dubai, with three-bedroom townhouses from AED 2.875M, villas from AED 3.95M, and a 55/45 payment plan.",
   keywords:
-    "Aldar new launch Dubai, Aldar townhouses Dubai, Aldar villas Dubai, Al Ain Road E66, Dubai Silicon Oasis villas, Academic City townhouses, Aldar Dubai 55/45 payment plan",
+    "The Grounds by Aldar, The Grounds Dubai, Aldar new launch Dubai, Aldar townhouses Dubai, Aldar villas Dubai, Al Ain Road E66, Dubai Silicon Oasis villas, Academic City townhouses, Aldar Dubai 55/45 payment plan",
   icons: {
     icon: [
       { url: "/assets/aldar-dubai-launch/logos/logo-aldar-ink.svg", type: "image/svg+xml" },
@@ -23,7 +23,7 @@ export const metadata = {
     apple: "/assets/aldar-dubai-launch/logos/logo-aldar-ink.svg",
   },
   openGraph: {
-    title: "Aldar New Launch in Dubai | Villas, Townhouses & Payment Plan",
+    title: "The Grounds by Aldar, Dubai | Villas, Townhouses & Payment Plan",
     description:
       "Three-bedroom townhouses from AED 2.875M, villas from AED 3.95M. Advertised 55/45 payment plan. Register your interest with DNK Real Estate.",
     url: "https://www.dnkre.com/aldar-dubai-new-launch",
@@ -34,13 +34,13 @@ export const metadata = {
         url: OG_IMAGE,
         width: 940,
         height: 1015,
-        alt: "Aldar new residential launch in Dubai — advertised masterplan render",
+        alt: "The Grounds by Aldar, Dubai — advertised masterplan render",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Aldar New Launch in Dubai | Villas, Townhouses & Payment Plan",
+    title: "The Grounds by Aldar, Dubai | Villas, Townhouses & Payment Plan",
     description:
       "Three-bedroom townhouses from AED 2.875M, villas from AED 3.95M. Advertised 55/45 payment plan.",
     images: [OG_IMAGE],
@@ -63,9 +63,9 @@ export const metadata = {
 const jsonLdSchema = {
   "@context": "https://schema.org",
   "@type": "Product",
-  name: "Aldar New Residential Launch in Dubai",
+  name: "The Grounds by Aldar",
   description:
-    "An advertised Aldar new residential launch in Dubai featuring three-bedroom townhouses from AED 2.875M and three-bedroom villas from AED 3.95M, with a 55/45 payment plan. Exact project name, location and specifications are subject to developer confirmation.",
+    "The Grounds by Aldar is a new residential launch in Dubai featuring three-bedroom townhouses from AED 2.875M and three-bedroom villas from AED 3.95M, with a 55/45 payment plan. Exact location and specifications are subject to developer confirmation.",
   url: "https://www.dnkre.com/aldar-dubai-new-launch",
   image: `https://www.dnkre.com${OG_IMAGE}`,
   brand: {
@@ -105,7 +105,7 @@ const breadcrumbSchema = {
     {
       "@type": "ListItem",
       position: 2,
-      name: "Aldar New Launch Dubai",
+      name: "The Grounds by Aldar",
       item: "https://www.dnkre.com/aldar-dubai-new-launch",
     },
   ],

@@ -33,7 +33,7 @@ export default function ArFinalCTA() {
             اطلب إحاطتك الخاصة عن المشروع
           </h2>
           <p className="text-white/60 leading-relaxed mb-8 max-w-[440px]">
-            احصل على أحدث معلومات المشروع والأسعار والمخططات وتفاصيل
+            احصل على أحدث معلومات The Grounds من ألدار والأسعار والمخططات وتفاصيل
             الدفع مباشرة من أحد مستشاري DNK العقارية &mdash; دون أي
             التزام.
           </p>

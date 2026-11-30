@@ -52,7 +52,7 @@ export default function ArResidences({ onOpenEnquiry }) {
               <div className="relative aspect-[16/10] overflow-hidden">
                 <Image
                   src={res.image}
-                  alt={`${res.imageCaption} لـ ${res.type} ألدار المعلنة`}
+                  alt={`${res.imageCaption} لـ ${res.type} في The Grounds من ألدار`}
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
