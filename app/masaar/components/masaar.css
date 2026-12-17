@@ -1,0 +1,209 @@
+/* Scoped styles for the Masaar by Arada landing page (/masaar).
+   Every rule is scoped under .masaar-root so it cleanly outranks the global
+   unlayered h1/h2/h3/p/header rules in app/globals.css without affecting any
+   other route on the site. */
+
+.masaar-root {
+  color: #ffffff;
+  background-color: #07140f;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: clip;
+}
+
+/* Zero-specificity :where() resets override app/globals.css element rules
+   while letting every Tailwind utility class (text-white, text-lg, mb-4) win cleanly. */
+:where(.masaar-root) header {
+  background: transparent;
+}
+
+:where(.masaar-root) header.masaar-header-solid {
+  background: rgba(11, 29, 22, 0.96);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+:where(.masaar-root) header.masaar-header-top {
+  background: linear-gradient(180deg, rgba(7, 20, 15, 0.9) 0%, rgba(7, 20, 15, 0.55) 65%, rgba(7, 20, 15, 0) 100%);
+  border-bottom: 1px solid transparent;
+}
+
+:where(.masaar-root) h1,
+:where(.masaar-root) h2,
+:where(.masaar-root) h3,
+:where(.masaar-root) h4 {
+  margin: 0;
+  color: inherit;
+  text-transform: none;
+  font-size: inherit;
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+}
+
+:where(.masaar-root) p {
+  margin: 0;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Typography scale immune to globals.css media-query overrides */
+:where(.masaar-root) .masaar-hero-title {
+  font-family: var(--font-masaar-display), Georgia, serif;
+  font-size: clamp(2.35rem, 5vw, 4.1rem);
+  font-weight: 600;
+  line-height: 1.04;
+  color: #ffffff;
+}
+
+:where(.masaar-root) .masaar-section-title {
+  font-family: var(--font-masaar-display), Georgia, serif;
+  font-size: clamp(1.85rem, 3.6vw, 2.9rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+:where(.masaar-root) .masaar-card-title {
+  font-family: var(--font-masaar-display), Georgia, serif;
+  font-size: clamp(1.3rem, 2vw, 1.55rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Scoped react-phone-input-2 styling so phone fields align with text inputs */
+.masaar-root .masaar-phone .react-tel-input {
+  width: 100%;
+  font-family: inherit;
+}
+
+.masaar-root .masaar-phone .react-tel-input .form-control {
+  width: 100% !important;
+  height: 44px !important;
+  padding: 10px 14px 10px 52px !important;
+  border-radius: 12px !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  box-shadow: none !important;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+@media (max-width: 768px) {
+  .masaar-root .masaar-phone .react-tel-input .form-control {
+    font-size: 16px !important;
+  }
+}
+
+.masaar-root .masaar-phone .react-tel-input .flag-dropdown {
+  border-radius: 12px 0 0 12px !important;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.masaar-root .masaar-phone .react-tel-input .selected-flag {
+  border-radius: 12px 0 0 12px !important;
+  padding-left: 10px !important;
+  width: 44px !important;
+}
+
+.masaar-root .masaar-phone .react-tel-input .country-list {
+  background: #ffffff !important;
+  color: #141a17 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28) !important;
+  max-width: min(300px, 78vw);
+  z-index: 60 !important;
+}
+
+.masaar-root .masaar-phone .react-tel-input .country-list .country-name {
+  color: #141a17 !important;
+}
+
+/* Dark theme phone input */
+.masaar-root .masaar-phone-dark .react-tel-input .form-control {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+}
+
+.masaar-root .masaar-phone-dark .react-tel-input .form-control:focus {
+  border-color: #c49a5b !important;
+  background: rgba(255, 255, 255, 0.11) !important;
+}
+
+.masaar-root .masaar-phone-dark .react-tel-input .flag-dropdown {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-right: none !important;
+}
+
+.masaar-root .masaar-phone-dark .react-tel-input .flag-dropdown.open,
+.masaar-root .masaar-phone-dark .react-tel-input .selected-flag:hover,
+.masaar-root .masaar-phone-dark .react-tel-input .selected-flag:focus {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+.masaar-root .masaar-phone-dark .react-tel-input .selected-flag .arrow {
+  border-top-color: rgba(255, 255, 255, 0.75) !important;
+}
+
+.masaar-root .masaar-phone-dark .react-tel-input .selected-flag .arrow.up {
+  border-bottom-color: rgba(255, 255, 255, 0.75) !important;
+}
+
+.masaar-root .masaar-phone-dark .react-tel-input .country-list {
+  background: #0d241b !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(196, 154, 91, 0.35) !important;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55) !important;
+}
+
+.masaar-root .masaar-phone-dark .react-tel-input .country-list .search {
+  background: #0d241b !important;
+  padding: 10px 10px 6px !important;
+}
+
+.masaar-root .masaar-phone-dark .react-tel-input .country-list .search-box {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 8px !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  padding: 6px 10px !important;
+}
+
+.masaar-root .masaar-phone-dark .react-tel-input .country-list .country-name {
+  color: #ffffff !important;
+}
+
+.masaar-root .masaar-phone-dark .react-tel-input .country-list .dial-code {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+.masaar-root .masaar-phone-dark .react-tel-input .country-list .country.highlight,
+.masaar-root .masaar-phone-dark .react-tel-input .country-list .country:hover {
+  background: rgba(196, 154, 91, 0.2) !important;
+}
+
+.masaar-root .masaar-phone-dark .react-tel-input .country-list .divider {
+  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Light theme phone input */
+.masaar-root .masaar-phone-light .react-tel-input .form-control {
+  background: #f7f5f0 !important;
+  border: 1px solid rgba(20, 26, 23, 0.16) !important;
+  color: #141a17 !important;
+}
+
+.masaar-root .masaar-phone-light .react-tel-input .form-control:focus {
+  border-color: #1b4332 !important;
+  background: #ffffff !important;
+}
+
+.masaar-root .masaar-phone-light .react-tel-input .flag-dropdown {
+  background: #efece4 !important;
+  border: 1px solid rgba(20, 26, 23, 0.16) !important;
+  border-right: none !important;
+}
