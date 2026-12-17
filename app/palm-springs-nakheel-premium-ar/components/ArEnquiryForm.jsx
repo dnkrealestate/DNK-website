@@ -9,6 +9,7 @@ import Swal from "sweetalert2";
 import { track } from "@vercel/analytics";
 import { isValidPhoneNumber, getPhoneValidationMessage } from "@/utils/validatePhone";
 import { useGclid } from "@/app/hooks/useGclid";
+import { gtag_report_conversion } from "@/utils/gtagReportConversion";
 import { BITRIX_LEAD_URL, WHATSAPP_NUMBER } from "../../palm-springs-nakheel-premium/constants";
 import { WHATSAPP_TEXT_AR } from "../arLabels";
 
@@ -143,6 +144,8 @@ export default function ArEnquiryForm({
         } catch {}
         window.dispatchEvent(new Event("pp-lead-registered"));
       }
+
+      gtag_report_conversion();
 
       Swal.fire({
         title: `شكراً لك، ${fullName}!`,
@@ -313,6 +316,7 @@ export default function ArEnquiryForm({
           href={`https://wa.me/${WHATSAPP_NUMBER.replace("+", "")}?text=${encodeURIComponent(WHATSAPP_TEXT_AR)}`}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => gtag_report_conversion()}
           className="flex items-center gap-1 text-[#1f7a4d] hover:text-[#15603b] transition-colors text-xs font-semibold"
         >
           <FaWhatsapp className="text-sm" />

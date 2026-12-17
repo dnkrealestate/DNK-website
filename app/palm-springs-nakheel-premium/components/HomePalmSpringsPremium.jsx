@@ -19,11 +19,15 @@ import PPEnquiry from "./PPEnquiry";
 import PPFooter from "./PPFooter";
 import PPWhatsAppFloat from "./PPWhatsAppFloat";
 import PPEnquiryModal from "./PPEnquiryModal";
+import { gtag_report_conversion } from "@/utils/gtagReportConversion";
 
 export default function HomePalmSpringsPremium() {
   const [enquiry, setEnquiry] = useState(null);
 
-  const openEnquiry = (config = {}) => setEnquiry(config);
+  const openEnquiry = (config = {}) => {
+    gtag_report_conversion();
+    setEnquiry(config);
+  };
   const closeEnquiry = () => setEnquiry(null);
 
   return (

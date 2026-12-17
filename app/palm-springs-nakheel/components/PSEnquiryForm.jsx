@@ -9,6 +9,7 @@ import Swal from "sweetalert2";
 import { track } from "@vercel/analytics";
 import { isValidPhoneNumber, getPhoneValidationMessage } from "@/utils/validatePhone";
 import { useGclid } from "@/app/hooks/useGclid";
+import { gtag_report_conversion } from "@/utils/gtagReportConversion";
 
 const INTEREST_OPTIONS = ["Brochure", "Floor Plans", "Masterplan", "Pricing", "Private Consultation"];
 const CONTACT_OPTIONS = ["WhatsApp", "Phone", "Email"];
@@ -147,6 +148,8 @@ export default function PSEnquiryForm({
         } catch {}
         window.dispatchEvent(new Event("ps-lead-registered"));
       }
+
+      gtag_report_conversion();
 
       Swal.fire({
         title: `Thank you, ${fullName}!`,
@@ -303,6 +306,7 @@ export default function PSEnquiryForm({
           href={`https://wa.me/+971555769195?text=${encodeURIComponent(WHATSAPP_BASE)}`}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => gtag_report_conversion()}
           className="flex items-center gap-1 text-[#25D366] hover:text-[#1aad53] transition-colors text-xs font-semibold"
         >
           <FaWhatsapp className="text-sm" />

@@ -9,6 +9,7 @@ import Swal from "sweetalert2";
 import { track } from "@vercel/analytics";
 import { isValidPhoneNumber, getPhoneValidationMessage } from "@/utils/validatePhone";
 import { useGclid } from "@/app/hooks/useGclid";
+import { gtag_report_conversion } from "@/utils/gtagReportConversion";
 import { BITRIX_LEAD_URL, WHATSAPP_NUMBER, WHATSAPP_TEXT } from "../constants";
 
 const PURPOSE_OPTIONS = ["Investment", "End-User (Own Stay)", "Second Home", "Rental Income"];
@@ -142,6 +143,8 @@ export default function PPEnquiryForm({
         } catch {}
         window.dispatchEvent(new Event("pp-lead-registered"));
       }
+
+      gtag_report_conversion();
 
       Swal.fire({
         title: `Thank you, ${fullName}!`,
@@ -312,6 +315,7 @@ export default function PPEnquiryForm({
           href={`https://wa.me/${WHATSAPP_NUMBER.replace("+", "")}?text=${encodeURIComponent(WHATSAPP_TEXT)}`}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => gtag_report_conversion()}
           className="flex items-center gap-1 text-[#1f7a4d] hover:text-[#15603b] transition-colors text-xs font-semibold"
         >
           <FaWhatsapp className="text-sm" />

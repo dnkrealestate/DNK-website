@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { FaWhatsapp } from "react-icons/fa";
 import { IoArrowDown, IoDocumentTextOutline } from "react-icons/io5";
+import { gtag_report_conversion } from "@/utils/gtagReportConversion";
 
 const WHATSAPP_TEXT =
   "Hello, I am interested in Palm Springs by Nakheel in Dubai. Please share the latest project details, pricing and floor plans.";
@@ -133,6 +134,7 @@ export default function PSHero({ onOpenEnquiry }) {
             href={`https://wa.me/+971555769195?text=${encodeURIComponent(WHATSAPP_TEXT)}`}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => gtag_report_conversion()}
             className="hidden sm:flex border border-[#25D366]/40 hover:bg-[#25D366]/10 text-[#25D366] font-semibold px-7 py-3.5 rounded-sm text-sm items-center justify-center gap-2 transition-colors"
           >
             <FaWhatsapp /> Enquire on WhatsApp
