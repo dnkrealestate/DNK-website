@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { IoMenu, IoClose, IoCallOutline } from "react-icons/io5";
-import { gtag_report_conversion } from "@/utils/gtagReportConversion";
 
 const NAV_ITEMS = [
   { name: "Overview", id: "overview" },
@@ -68,7 +67,6 @@ export default function PSHeader({ onOpenEnquiry }) {
           <a
             href="tel:+971555769195"
             aria-label="Call DNK Real Estate"
-            onClick={() => gtag_report_conversion()}
             className="hidden sm:flex w-10 h-10 rounded-full border border-white/20 items-center justify-center text-white/80 hover:border-[#C6A66B] hover:text-[#C6A66B] transition-colors"
           >
             <IoCallOutline />

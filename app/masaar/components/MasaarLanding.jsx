@@ -39,7 +39,6 @@ import {
   UNIT_TIERS,
   WHATSAPP_TEXT,
 } from "../content";
-import { gtag_report_conversion } from "@/utils/gtagReportConversion";
 
 const UNLOCK_KEY = "masaar_lead_unlocked";
 
@@ -158,7 +157,6 @@ function Header({ onOpenModal }) {
         <div className="flex items-center gap-2.5">
           <a
             href={`tel:${PHONE}`}
-            onClick={() => gtag_report_conversion()}
             aria-label="Call DNK Real Estate"
             className="hidden sm:flex w-10 h-10 rounded-full border border-white/20 items-center justify-center text-white/85 hover:border-[#C49A5B] hover:text-[#C49A5B] transition-colors"
           >
@@ -324,7 +322,6 @@ function Hero({ onOpenModal, onLeadSuccess }) {
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => gtag_report_conversion()}
                 className="inline-flex items-center gap-2 rounded-xl border border-[#4ADE80]/40 bg-[#112A20]/70 hover:bg-[#25D366]/15 text-[#4ADE80] font-semibold px-6 py-3.5 text-sm transition-colors"
               >
                 <FaWhatsapp className="text-base" /> Chat on WhatsApp
@@ -972,7 +969,6 @@ function ContactSection({ onLeadSuccess }) {
           <div className="flex flex-wrap items-center gap-4 text-sm">
             <a
               href={`tel:${PHONE}`}
-              onClick={() => gtag_report_conversion()}
               className="inline-flex items-center gap-2 text-white hover:text-[#C49A5B] font-semibold transition-colors"
             >
               <FaPhoneAlt className="text-[#C49A5B]" /> {PHONE_DISPLAY}
@@ -981,7 +977,6 @@ function ContactSection({ onLeadSuccess }) {
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => gtag_report_conversion()}
               className="inline-flex items-center gap-2 text-[#4ADE80] hover:text-[#86EFAC] font-semibold transition-colors"
             >
               <FaWhatsapp className="text-base" /> WhatsApp Direct
@@ -1078,7 +1073,6 @@ function Footer() {
               <li>
                 <a
                   href={`tel:${PHONE}`}
-                  onClick={() => gtag_report_conversion()}
                   className="flex items-center gap-2.5 text-sm text-white/65 hover:text-white transition-colors"
                 >
                   <FaPhoneAlt className="text-[#C49A5B] flex-shrink-0" /> {PHONE_DISPLAY}
@@ -1089,7 +1083,6 @@ function Footer() {
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => gtag_report_conversion()}
                   className="flex items-center gap-2.5 text-sm text-white/65 hover:text-[#4ADE80] transition-colors"
                 >
                   <FaWhatsapp className="text-[#4ADE80] flex-shrink-0" /> WhatsApp Us
@@ -1141,7 +1134,6 @@ function StickyMobileBar({ onOpenModal }) {
       <div className="bg-[#0B1D16]/95 backdrop-blur-xl border-t border-white/15 px-3 py-2.5 flex items-center gap-2 shadow-2xl">
         <a
           href={`tel:${PHONE}`}
-          onClick={() => gtag_report_conversion()}
           aria-label="Call us"
           className="w-11 h-11 rounded-xl border border-white/20 flex items-center justify-center text-white flex-shrink-0"
         >
@@ -1151,7 +1143,6 @@ function StickyMobileBar({ onOpenModal }) {
           href={waHref}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => gtag_report_conversion()}
           aria-label="WhatsApp us"
           className="w-11 h-11 rounded-xl border border-[#4ADE80]/40 bg-[#4ADE80]/10 flex items-center justify-center text-[#4ADE80] flex-shrink-0"
         >
@@ -1251,7 +1242,6 @@ export default function MasaarLanding() {
   }, []);
 
   const openModal = useCallback((ctx) => {
-    gtag_report_conversion();
     setModalContext(ctx || {});
   }, []);
 
@@ -1286,7 +1276,6 @@ export default function MasaarLanding() {
         href={waHref}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={() => gtag_report_conversion()}
         aria-label="WhatsApp DNK Real Estate"
         className="hidden md:flex fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-[#25D366] hover:scale-105 text-white items-center justify-center shadow-xl shadow-black/30 transition-transform"
       >

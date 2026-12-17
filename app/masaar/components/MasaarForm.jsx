@@ -9,7 +9,6 @@ import { track } from "@vercel/analytics";
 import { userUserServices } from "@/services/userServices";
 import { isValidPhoneNumber, getPhoneValidationMessage } from "@/utils/validatePhone";
 import { useGclid } from "@/app/hooks/useGclid";
-import { gtag_report_conversion } from "@/utils/gtagReportConversion";
 import { PHONE, WHATSAPP_TEXT } from "../content";
 
 const UNIT_CHOICES = [
@@ -83,7 +82,7 @@ export default function MasaarForm({
         "Source: Masaar by Arada Landing Page (Starting AED 1.9M)",
         ...(gclid ? [`GCLID: ${gclid}`] : []),
       ];
-      await fetch("https://crm.dnkre.com/rest/1/tu18jyuvffebb7mc/crm.lead.add.json", {
+      const res = await fetch("https://crm.dnkre.com/rest/1/tu18jyuvffebb7mc/crm.lead.add.json", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -97,8 +96,10 @@ export default function MasaarForm({
           },
         }),
       });
+      return res.ok;
     } catch (err) {
       console.error("Bitrix24 error:", err);
+      return false;
     }
   };
 
@@ -116,16 +117,26 @@ export default function MasaarForm({
     });
 
     const extraFields = buildSummary();
-    addLeadToBitrix(extraFields);
 
     try {
-      await contactData({
-        fullName: fullName.trim(),
-        email: email.trim(),
-        phoneNumber,
-        city: extraFields.length ? extraFields.join(" | ") : "Masaar General Enquiry",
-        gclid,
-      });
+      const [contactResult, bitrixResult] = await Promise.allSettled([
+        contactData({
+          fullName: fullName.trim(),
+          email: email.trim(),
+          phoneNumber,
+          city: extraFields.length ? extraFields.join(" | ") : "Masaar General Enquiry",
+          gclid,
+        }),
+        addLeadToBitrix(extraFields),
+      ]);
+
+      const delivered =
+        contactResult.status === "fulfilled" ||
+        (bitrixResult.status === "fulfilled" && bitrixResult.value === true);
+
+      if (!delivered) {
+        throw new Error("Lead delivery failed");
+      }
 
       if (typeof window !== "undefined" && window.snaptr) {
         window.snaptr("track", "SIGN_UP", {
@@ -142,12 +153,11 @@ export default function MasaarForm({
           form_name: "Masaar by Arada Lead Form",
           user_name: fullName.trim(),
           user_email: email.trim(),
+          user_phone: phoneNumber,
           unit_type: unitType || "Not decided",
           document_requested: defaultDocument || "none",
         });
       }
-
-      gtag_report_conversion();
 
       Swal.fire({
         title: `Thank you, ${fullName.trim()}!`,
@@ -334,7 +344,6 @@ export default function MasaarForm({
           href={`https://wa.me/${PHONE.replace("+", "")}?text=${encodeURIComponent(WHATSAPP_TEXT)}`}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => gtag_report_conversion()}
           className={`inline-flex items-center gap-1.5 font-semibold transition-colors ${
             isLight ? "text-[#1B4332] hover:text-[#2E5E48]" : "text-[#4ADE80] hover:text-[#86EFAC]"
           }`}

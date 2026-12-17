@@ -1,4 +1,3 @@
-import Script from "next/script";
 import { Amiri, Cairo } from "next/font/google";
 
 const amiri = Amiri({
@@ -66,14 +65,6 @@ export default function PalmSpringsPremiumArLayout({ children }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      {/* Google Ads conversion tag — reuses the gtag.js library loaded in root layout */}
-      <Script id="ps-ar-gtag-init" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('config', 'AW-16927541094');
-        `}
-      </Script>
       {children}
     </div>
   );

@@ -19,13 +19,11 @@ import ArEnquiry from "./ArEnquiry";
 import ArFooter from "./ArFooter";
 import ArWhatsAppFloat from "./ArWhatsAppFloat";
 import ArEnquiryModal from "./ArEnquiryModal";
-import { gtag_report_conversion } from "@/utils/gtagReportConversion";
 
 export default function HomePalmSpringsPremiumAr() {
   const [enquiry, setEnquiry] = useState(null);
 
   const openEnquiry = (config = {}) => {
-    gtag_report_conversion();
     setEnquiry(config);
   };
   const closeEnquiry = () => setEnquiry(null);

@@ -1,4 +1,3 @@
-import Script from "next/script";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { FAQ_ITEMS, IMAGES } from "./content";
 
@@ -134,15 +133,6 @@ export default function MasaarLayout({ children }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
-
-      {/* Google Ads conversion tag — reuses the gtag.js library loaded in root layout */}
-      <Script id="masaar-gtag-init" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('config', 'AW-16927541094');
-        `}
-      </Script>
 
       {children}
     </div>

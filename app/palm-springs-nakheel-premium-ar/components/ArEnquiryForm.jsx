@@ -9,7 +9,6 @@ import Swal from "sweetalert2";
 import { track } from "@vercel/analytics";
 import { isValidPhoneNumber, getPhoneValidationMessage } from "@/utils/validatePhone";
 import { useGclid } from "@/app/hooks/useGclid";
-import { gtag_report_conversion } from "@/utils/gtagReportConversion";
 import { BITRIX_LEAD_URL, WHATSAPP_NUMBER } from "../../palm-springs-nakheel-premium/constants";
 import { WHATSAPP_TEXT_AR } from "../arLabels";
 
@@ -79,7 +78,7 @@ export default function ArEnquiryForm({
         ...(gclid ? [`GCLID: ${gclid}`] : []),
       ];
 
-      await fetch(BITRIX_LEAD_URL, {
+      const res = await fetch(BITRIX_LEAD_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -93,14 +92,16 @@ export default function ArEnquiryForm({
           },
         }),
       });
+      return res.ok;
     } catch (err) {
       console.error("Bitrix24 error:", err);
+      return false;
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validateForm()) return;
+    if (loading || !validateForm()) return;
     setLoading(true);
 
     track("Palm Springs Nakheel Premium AR Lead Submitted", {
@@ -111,16 +112,26 @@ export default function ArEnquiryForm({
     });
 
     const extraFields = buildExtraFieldsSummary();
-    addLeadToBitrix(extraFields);
 
     try {
-      await contactData({
-        fullName,
-        email,
-        phoneNumber,
-        city: extraFields.length ? extraFields.join(" | ") : "General Enquiry",
-        gclid,
-      });
+      const [contactResult, bitrixResult] = await Promise.allSettled([
+        contactData({
+          fullName,
+          email,
+          phoneNumber,
+          city: extraFields.length ? extraFields.join(" | ") : "General Enquiry",
+          gclid,
+        }),
+        addLeadToBitrix(extraFields),
+      ]);
+
+      const delivered =
+        contactResult.status === "fulfilled" ||
+        (bitrixResult.status === "fulfilled" && bitrixResult.value === true);
+
+      if (!delivered) {
+        throw new Error("Lead delivery failed");
+      }
 
       if (typeof window !== "undefined" && window.snaptr) {
         window.snaptr("track", "SIGN_UP", {
@@ -137,6 +148,7 @@ export default function ArEnquiryForm({
           form_name: "Palm Springs Nakheel Premium AR Lead Form",
           user_name: fullName,
           user_email: email,
+          user_phone: phoneNumber,
           interest: interest || "none",
         });
         try {
@@ -144,8 +156,6 @@ export default function ArEnquiryForm({
         } catch {}
         window.dispatchEvent(new Event("pp-lead-registered"));
       }
-
-      gtag_report_conversion();
 
       Swal.fire({
         title: `شكراً لك، ${fullName}!`,
@@ -316,7 +326,6 @@ export default function ArEnquiryForm({
           href={`https://wa.me/${WHATSAPP_NUMBER.replace("+", "")}?text=${encodeURIComponent(WHATSAPP_TEXT_AR)}`}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => gtag_report_conversion()}
           className="flex items-center gap-1 text-[#1f7a4d] hover:text-[#15603b] transition-colors text-xs font-semibold"
         >
           <FaWhatsapp className="text-sm" />

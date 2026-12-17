@@ -6,7 +6,6 @@ import { FaWhatsapp, FaInstagram, FaFacebookF, FaLinkedin } from "react-icons/fa
 import { IoCallOutline, IoMailOutline } from "react-icons/io5";
 import { WHATSAPP_NUMBER } from "../../palm-springs-nakheel-premium/constants";
 import { WHATSAPP_TEXT_AR } from "../arLabels";
-import { gtag_report_conversion } from "@/utils/gtagReportConversion";
 
 const LINKS = [
   { name: "نظرة عامة", id: "overview" },
@@ -53,7 +52,6 @@ export default function ArFooter() {
             <li>
               <a
                 href="tel:+971555769195"
-                onClick={() => gtag_report_conversion()}
                 className="flex items-center gap-2 text-white/65 hover:text-[#8DB6D3] text-sm transition-colors"
               >
                 <IoCallOutline /> <span dir="ltr">+971 55 576 9195</span>
@@ -64,7 +62,6 @@ export default function ArFooter() {
                 href={`https://wa.me/${WHATSAPP_NUMBER.replace("+", "")}?text=${encodeURIComponent(WHATSAPP_TEXT_AR)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => gtag_report_conversion()}
                 className="flex items-center gap-2 text-white/65 hover:text-[#8DB6D3] text-sm transition-colors"
               >
                 <FaWhatsapp /> واتساب

@@ -1,4 +1,3 @@
-import Script from "next/script";
 import { Playfair_Display, Manrope } from "next/font/google";
 
 const playfair = Playfair_Display({
@@ -59,14 +58,6 @@ export default function PalmSpringsPremiumLayout({ children }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      {/* Google Ads conversion tag — reuses the gtag.js library loaded in root layout */}
-      <Script id="pp-gtag-init" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('config', 'AW-16927541094');
-        `}
-      </Script>
       {children}
     </div>
   );

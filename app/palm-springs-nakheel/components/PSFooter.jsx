@@ -3,7 +3,6 @@
 import React from "react";
 import Image from "next/image";
 import { FaWhatsapp, FaInstagram, FaFacebookF, FaLinkedinIn, FaYoutube, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt } from "react-icons/fa";
-import { gtag_report_conversion } from "@/utils/gtagReportConversion";
 
 const SOCIALS = [
   { icon: FaInstagram, url: "https://www.instagram.com/dnk_re/", label: "Instagram" },
@@ -84,7 +83,6 @@ export default function PSFooter() {
                 <FaPhoneAlt className="text-[#C6A66B] flex-shrink-0" />
                 <a
                   href="tel:+971555769195"
-                  onClick={() => gtag_report_conversion()}
                   className="text-white/50 hover:text-white text-sm transition-colors"
                 >
                   +971 55 576 9195
@@ -102,7 +100,6 @@ export default function PSFooter() {
                   href="https://wa.me/+971555769195?text=Hello,%20I%20am%20interested%20in%20Palm%20Springs%20by%20Nakheel"
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => gtag_report_conversion()}
                   className="text-white/50 hover:text-white text-sm transition-colors"
                 >
                   WhatsApp Us

@@ -17,13 +17,11 @@ import PSFooter from "./PSFooter";
 import PSWhatsAppFloat from "./PSWhatsAppFloat";
 import PSStickyMobileBar from "./PSStickyMobileBar";
 import PSEnquiryModal from "./PSEnquiryModal";
-import { gtag_report_conversion } from "@/utils/gtagReportConversion";
 
 export default function HomePalmSprings() {
   const [modalContext, setModalContext] = useState(null);
 
   const openEnquiry = (context) => {
-    gtag_report_conversion();
     setModalContext(context || {});
   };
   const closeEnquiry = () => setModalContext(null);

@@ -1,4 +1,3 @@
-import Script from "next/script";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { FAQ_ITEMS } from "./faqData";
 
@@ -99,14 +98,6 @@ export default function PalmSpringsNakheelLayout({ children }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
-      {/* Google Ads conversion tag — reuses the gtag.js library loaded in root layout */}
-      <Script id="ps-gtag-init" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('config', 'AW-16927541094');
-        `}
-      </Script>
       {children}
     </div>
   );
