@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { FaWhatsapp, FaInstagram, FaFacebookF, FaLinkedinIn, FaYoutube, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt } from "react-icons/fa";
+import { gtagSendEvent } from "@/utils/gtagSendEvent";
 
 const SOCIALS = [
   { icon: FaInstagram, url: "https://www.instagram.com/dnk_re/", label: "Instagram" },
@@ -83,6 +84,7 @@ export default function PSFooter() {
                 <FaPhoneAlt className="text-[#C6A66B] flex-shrink-0" />
                 <a
                   href="tel:+971555769195"
+                  onClick={() => gtagSendEvent(undefined, "click_to_call", { event_label: "ps_footer_call" })}
                   className="text-white/50 hover:text-white text-sm transition-colors"
                 >
                   +971 55 576 9195

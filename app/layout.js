@@ -99,6 +99,45 @@ export default async function RootLayout({ children }) {
 
   return (
     <html lang="en">
+      <head>
+        {/* Google tag (gtag.js) - AW-16927541094 */}
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=AW-16927541094"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
+              window.gtag('js', new Date());
+              window.gtag('config', 'G-Q883FW1J89');
+              window.gtag('config', 'AW-16927541094', { send_page_view: false });
+              window.gtag('event', 'page_view', { send_to: 'AW-16927541094' });
+              window.gtagSendEvent = function(url, eventName, params) {
+                var navigated = false;
+                var callback = function () {
+                  if (navigated) return;
+                  navigated = true;
+                  if (typeof url === 'string') {
+                    window.location = url;
+                  }
+                };
+                var payload = Object.assign(
+                  {
+                    send_to: 'AW-16927541094',
+                    event_callback: callback,
+                    event_timeout: 2000
+                  },
+                  params || {}
+                );
+                window.gtag('event', eventName || 'page_view', payload);
+                return false;
+              };
+            `,
+          }}
+        />
+      </head>
       <body className={`antialiased ${poppins.className}`}>
         {/* ✅ Google Tag Manager */}
         <Script id="gtm-tf2h2j8z" strategy="afterInteractive">
@@ -123,14 +162,6 @@ export default async function RootLayout({ children }) {
           src="https://www.googletagmanager.com/gtag/js?id=G-Q883FW1J89"
           strategy="afterInteractive"
         />
-        <Script id="ga-init" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
-            window.gtag('js', new Date());
-            window.gtag('config', 'G-Q883FW1J89');
-          `}
-        </Script>
 
       {/* ✅ Meta Pixel Code */}
         <Script

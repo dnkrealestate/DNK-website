@@ -5,6 +5,7 @@ import Image from "next/image";
 import { FaWhatsapp, FaInstagram, FaFacebookF, FaLinkedin } from "react-icons/fa";
 import { IoCallOutline, IoMailOutline } from "react-icons/io5";
 import { WHATSAPP_NUMBER, WHATSAPP_TEXT } from "../constants";
+import { gtagSendEvent } from "@/utils/gtagSendEvent";
 
 const LINKS = [
   { name: "Overview", id: "overview" },
@@ -51,6 +52,7 @@ export default function PPFooter() {
             <li>
               <a
                 href="tel:+971555769195"
+                onClick={() => gtagSendEvent(undefined, "click_to_call", { event_label: "pp_footer_call" })}
                 className="flex items-center gap-2 text-white/65 hover:text-[#8DB6D3] text-sm transition-colors"
               >
                 <IoCallOutline /> +971 55 576 9195

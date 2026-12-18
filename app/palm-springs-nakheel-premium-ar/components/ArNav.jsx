@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { IoCallOutline, IoArrowBack, IoMenu, IoClose } from "react-icons/io5";
+import { gtagSendEvent } from "@/utils/gtagSendEvent";
 
 const LINKS = [
   { name: "نظرة عامة", id: "overview" },
@@ -69,6 +70,7 @@ export default function ArNav({ onOpenEnquiry }) {
                 <a
                   href="tel:+971555769195"
                   aria-label="اتصل بنا"
+                  onClick={() => gtagSendEvent(undefined, "click_to_call", { event_label: "ps_ar_header_call" })}
                   className="hidden sm:flex w-9 h-9 rounded-full border border-[#102B46]/15 items-center justify-center text-[#102B46]/70 hover:border-[#367BA8] hover:text-[#367BA8] transition-colors flex-shrink-0"
                 >
                   <IoCallOutline />

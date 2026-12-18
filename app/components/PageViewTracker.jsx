@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { trackPageView, sendHeartbeat } from "@/services/analyticsServices";
 
@@ -25,11 +25,25 @@ function getVisitorId() {
 
 export default function PageViewTracker() {
   const pathname = usePathname();
+  const isFirstLoad = useRef(true);
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/dashboard") || pathname.startsWith("/admin")) {
       return;
     }
+
+    // Initial page_view for AW-16927541094 fires from the inline SSR head tag;
+    // fire page_view here only on subsequent client-side route transitions.
+    if (isFirstLoad.current) {
+      isFirstLoad.current = false;
+    } else if (typeof window !== "undefined" && typeof window.gtag === "function") {
+      window.gtag("event", "page_view", {
+        send_to: "AW-16927541094",
+        page_path: pathname,
+        page_location: window.location.href,
+      });
+    }
+
     const visitorId = getVisitorId();
     if (visitorId) {
       trackPageView(pathname, visitorId, document.referrer);
