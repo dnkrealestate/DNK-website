@@ -1006,7 +1006,6 @@ function Gallery() {
             </motion.button>
           ))}
         </div>
-        <p className="text-center text-[12px] text-[#06292C]/50 mt-6">Images are artist&apos;s impressions and may differ from the completed development.</p>
       </div>
 
       {open && (
