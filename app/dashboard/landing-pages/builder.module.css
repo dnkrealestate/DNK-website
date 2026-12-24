@@ -1,0 +1,57 @@
+.edges {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.controls .edges label {font-size:11px}
+.controls .edges input[type=number] {padding:7px 4px}
+.library,.controls {padding-bottom:24px}
+.library .search {display:flex;align-items:center;background:#f3f6f8;padding:0 10px;border-radius:7px;gap:8px;margin-bottom:12px}
+.library .search svg {font-size:20px;color:#657384}
+.library .search input[type=search] {border:0;background:none;margin:0;padding:12px 0}
+.library small {display:block}
+.tiles,.shapes {display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.library .tiles button {display:flex;flex-direction:column;gap:8px;min-height:74px;font-size:12px;cursor:grab}
+.tiles svg {font-size:24px;color:#526477}
+.tiles button:hover svg {color:#098175}
+.shapes {grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0}
+.controls .shapes button,.library .shapes button,.end .shapes button {display:flex;gap:3px;padding:6px;cursor:pointer;min-height:35px;background:white;border:1px solid #d8e1e7;border-radius:6px}
+.shapes span {background:#b6c6ce;border-radius:2px;display:block;height:23px;min-width:0}
+.shapes button:hover span,.shapes button[aria-pressed=true] span {background:#28b2a1}
+.pills,.target {display:flex;justify-content:space-between;align-items:center;gap:4px;margin:10px 0}
+.controls .pills button {flex:1;font-size:12px;padding:6px}
+.target {background:#e0f4ef;padding:8px;border-radius:6px}
+.section {position:relative}
+.section [data-column] {outline:1px dashed #91a9b9;outline-offset:3px;min-height:100px}
+.section [data-widget] {outline:1px dashed transparent;min-height:22px}
+.section [data-widget]:hover {outline-color:#00ac99}
+.boundary,.strip,.col,.slot,.end,.handle {font:12px/1.3 Arial,sans-serif;letter-spacing:0;color:#154843}
+.strip,.handle,.boundary,.slot {display:flex;justify-content:center;align-items:center}
+.strip,.handle,.col {position:absolute;z-index:4}
+ .strip {left:50%;transform:translateX(-50%);top:20px;background:#0b7166;color:white;border-radius:0 0 7px 7px;overflow:hidden}
+.strip button,.handle button,.col,.boundary button,.slot button {display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:5px 7px;font-size:12px;white-space:nowrap}
+.strip svg,.handle svg,.col svg {font-size:15px}
+.strip button:first-child,.handle button:first-child {cursor:grab}
+.strip button:hover,.handle button:hover {background:#0003}
+.col {top:-25px;left:-3px;background:#d9ede9;border-radius:5px 5px 0 0}
+.handle {right:0;top:-21px;background:#15564e;color:white;border-radius:5px;opacity:0;pointer-events:none}
+.handle button {padding:5px 3px}
+.section [data-widget=container] {outline:1px dashed #6189aa;padding:28px 10px 10px}
+.section [data-widget=container]>.handle {top:0;right:0}
+.section [data-widget]:hover:not(:has([data-widget]:hover))>.handle,.handle:focus-within,.section:global([data-active]) .handle {opacity:1;pointer-events:auto}
+.boundary {height:20px;background:#eef5f4;color:#476863}
+.boundary button {min-height:18px;padding:0 12px}
+.slot {min-height:36px;border:1px dashed #9eb6bc;background:#eff8f7de;flex:0 0 auto;border-radius:5px;min-width:36px}
+.slot button {width:100%;min-height:34px}
+.slot:only-of-type {min-height:92px;flex:1}
+.section [data-column][data-over=yes] {background:#00bda318;outline:2px solid #098174}
+.section [data-widget][data-over=yes] {box-shadow:0 -4px 0 #099c87}
+.section [data-widget] {cursor:grab}
+.section [data-widget] img {user-select:none;-webkit-user-drag:none}
+.section:has([data-widget]:hover) .strip {opacity:.08;pointer-events:none}
+.section [data-column]:has(>[data-widget]:hover)>.col {opacity:0;pointer-events:none}
+.end {margin:24px auto;padding:32px 18px;text-align:center;max-width:94%;border:2px dashed #a7bfc6;background:#f9fbfc;color:#465768}
+.end strong {font-size:17px}
+.end .shapes {max-width:420px;margin:18px auto}
+.end .shapes span {height:36px}
+.boundary[data-over],.slot[data-over],.end[data-over],.handle[data-over] {background:#b7f6e8;color:#064e43;outline:2px solid #008976}
+@media (hover:none){
+ .section [data-widget] {margin-top:26px}
+ .handle {opacity:1;pointer-events:auto}
+}

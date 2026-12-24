@@ -40,6 +40,7 @@ const NAV_SECTIONS = [
     items: [
       { href: "/dashboard/addProject", label: "Add Project", icon: MdApartment },
       { href: "/dashboard/addPromotion", label: "Add Promotion", icon: MdLocalOffer },
+      { href: "/dashboard/landing-pages", label: "Landing Pages", icon: MdSpaceDashboard },
       { href: "/dashboard/addNews", label: "Add News", icon: MdArticle },
       { href: "/dashboard/ad", label: "Add Ad", icon: MdCampaign },
     ],

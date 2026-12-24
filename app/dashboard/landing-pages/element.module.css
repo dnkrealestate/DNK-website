@@ -1,0 +1,16 @@
+.dialog {position:fixed;inset:0 auto 0 12px;margin:auto 0;width:min(370px,95vw);max-width:96vw;max-height:94dvh;border:0;padding:0;border-radius:16px;box-shadow:0 20px 70px #001c2440;background:white;color:#23323d}
+.dialog::backdrop {background:#0c1f2824}
+.dialog>div {width:100%;height:auto;max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;padding:0 18px}
+.top,.bottom {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;flex:none}
+.top {font-size:17px;border-bottom:1px solid #d9e1e5}
+.bottom {border-top:1px solid #d9e1e5}
+.scroll {overflow:auto;min-height:140px;overscroll-behavior:contain;padding:0 6px 16px 0}
+.scroll fieldset {min-width:0}
+.dialog .scroll button.preview {padding:0;width:100%;overflow:hidden;background:#edf1f3}
+.preview img {width:100%;height:165px;object-fit:cover}
+.pair {display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.dialog .pair label {margin:6px 0}
+@media(max-width:800px){
+ .dialog {inset:auto 0 0;margin:auto;width:100%;max-width:100%;border-radius:16px 16px 0 0}
+ .dialog>div {height:auto;max-height:65dvh}
+}

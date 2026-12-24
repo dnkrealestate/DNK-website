@@ -1,0 +1,21 @@
+.columns {margin-inline:auto;width:100%}
+.column {display:flex;min-width:0;position:relative}
+.widget {min-width:0;position:relative;overflow-wrap:anywhere}
+.columns .widget :is(p,h1,h2,h3,h4) {margin:0;color:inherit;white-space:pre-line}
+.columns .widget :is(h4,h5,h6) {font:500 22px var(--font);margin:0;color:inherit}
+.columns .widget h5 {font-size:19px}
+.columns .widget h6 {font-size:16px}
+.columns .widget span[data-edit] {display:block}
+.columns .widget img,.columns .widget video {max-width:100%;height:auto}
+.columns .widget .action {display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--button-ink);padding:14px 22px;border-radius:var(--radius);margin:0;font-weight:600;text-decoration:none}
+.widget[data-widget=icon] {font-size:36px}
+@container (min-width:681px){
+  .widget[data-hide-large=true][data-edit-mode=false]{display:none}
+  .widget[data-hide-large=true][data-edit-mode=true]{opacity:.45}
+}
+@container (max-width:680px){
+  .widget[data-hide-small=true][data-edit-mode=false]{display:none}
+  .widget[data-hide-small=true][data-edit-mode=true]{opacity:.45}
+  .columns[data-stack=true] {display:flex!important;flex-direction:column!important;align-items:stretch!important}
+  .columns[data-stack=true] .column {flex:auto!important}
+}

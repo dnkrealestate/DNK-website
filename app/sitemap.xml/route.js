@@ -19,6 +19,7 @@ const LANDING_PAGE_PATHS = [
     "/palm-springs-nakheel-premium-ar",
     "/palmjebelali/beach-villas",
     "/palmjebelali/beach-villas/form",
+    "/the-tropics",
     "/yas-riva-reserve",
 ];
 

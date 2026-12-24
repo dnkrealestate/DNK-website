@@ -1,13 +1,5 @@
 import axios from "axios";
 
-// const URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8800/";
-
-// export { URL };
-
-// const WWURL = "http://localhost:3000/";
-
-// export { WWURL };
-
 const URL =
     process.env.NEXT_PUBLIC_API_URL || "https://dnkserver.com/";
 

@@ -1,3 +1,4 @@
+import Landing, {generateMetadata as landingMetadata} from "../landing/Live";
 import { getPartner } from "@/services/partnerServices";
 import { getCachedProjectList } from "@/services/projectListServer";
 import { WWURL } from "@/url/axios";
@@ -33,10 +34,7 @@ export async function generateMetadata({ params }) {
   );
 
   if (!matchedDeveloper) {
-    return {
-      title: "Developer Not Found | DNK Real Estate",
-      description: "The requested developer could not be found.",
-    };
+    return landingMetadata({params});
   }
 
   const developerName = matchedDeveloper.partnername?.replace(/-/g, " ");
@@ -118,7 +116,7 @@ export default async function Page({ params }) {
     );
 
     if (!matchedDeveloper) {
-      return <div className="text-center p-10">Developer Not Found</div>;
+      return <Landing params={params}/>;
     }
 
     developerData = matchedDeveloper;

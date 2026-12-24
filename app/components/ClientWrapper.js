@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useSplash } from "../context/SplashContext";
-import { usePathname } from "next/navigation";
+import { usePathname, useParams } from "next/navigation";
 import SplashScreen from "./splashScreen/SplashScreen";
 import HeaderMain from "./header/headerMain";
 import FooterSection from "./footer/FooterSection";
@@ -37,7 +37,8 @@ export default function ClientWrapper({ children, spclLogo,  developerSlugs = []
     const isAttendance = pathname.startsWith("/attendance");
     const isForgotPassword = pathname.startsWith("/forgot-password");
     const isIslands = pathname.startsWith("/damac-islands");
-    const isPromotion = pathname.startsWith("/promotion");
+    const isCampaign = useParams()?.slug === currentSlug && !isDeveloperPage && pathname.split("/").filter(Boolean).length === 1;
+    const isPromotion = isCampaign ||  pathname.startsWith("/promotion") || pathname.startsWith("/landing/");
     const isHudayriyat = pathname.startsWith("/hudayriyat-island");
     const isPalmJebelAli = pathname.startsWith("/palmjebelali");
     const isDamacLagoons = pathname.startsWith("/damac-lagoons-apartments");
@@ -47,15 +48,16 @@ export default function ClientWrapper({ children, spclLogo,  developerSlugs = []
     // Prefix match deliberately also covers /palm-springs-nakheel-premium.
     const isPalmSpringsNakheel = pathname.startsWith("/palm-springs-nakheel");
     const isMasaar = pathname.startsWith("/masaar");
+    const isTheTropics = pathname.startsWith("/the-tropics");
 
     return (
         <>
-            {!isProjectPage && !isAdminPage && !isDashboardPage && !isLoginPage && !isRoadshowPage && !isAddressVillas && !isGrandPolo && !isDubaiApartments && !isNadAlSheba && !isForgotPassword && !isIslands && !isPromotion && !isHudayriyat && !isPalmJebelAli && !isDamacLagoons && !isManchesterCityYas && !isYasRivaReserve && !isAldarDubaiLaunch && !isPalmSpringsNakheel && !isMasaar && !isDeveloperPage && !isRoadshowLive && !isAttendance && <HeaderMain logoData={spclLogo} />}
+            {!isProjectPage && !isAdminPage && !isDashboardPage && !isLoginPage && !isRoadshowPage && !isAddressVillas && !isGrandPolo && !isDubaiApartments && !isNadAlSheba && !isForgotPassword && !isIslands && !isPromotion && !isHudayriyat && !isPalmJebelAli && !isDamacLagoons && !isManchesterCityYas && !isYasRivaReserve && !isAldarDubaiLaunch && !isPalmSpringsNakheel && !isMasaar && !isTheTropics && !isDeveloperPage && !isRoadshowLive && !isAttendance && <HeaderMain logoData={spclLogo} />}
             {children}
             <SpeedInsights />
             <Analytics />
-            {!isAdminPage && !isDashboardPage && !isLoginPage && !isRoadshowPage && !isAddressVillas && !isGrandPolo && !isDubaiApartments && !isNadAlSheba && !isForgotPassword && !isIslands && !isPromotion && !isHudayriyat && !isPalmJebelAli && !isDamacLagoons && !isManchesterCityYas && !isYasRivaReserve && !isAldarDubaiLaunch && !isPalmSpringsNakheel && !isMasaar && !isDeveloperPage && !isRoadshowLive && !isAttendance && <FooterSection />}
-            {!isSplashComplete && !isAddressVillas && !isGrandPolo && !isNadAlSheba && !isForgotPassword && !isIslands && !isPromotion && !isHudayriyat && !isPalmJebelAli && !isDamacLagoons && !isManchesterCityYas && !isYasRivaReserve && !isAldarDubaiLaunch && !isPalmSpringsNakheel && !isMasaar && <SplashScreen logoData={spclLogo} onFadeComplete={() => setIsSplashComplete(true)} />}
+            {!isAdminPage && !isDashboardPage && !isLoginPage && !isRoadshowPage && !isAddressVillas && !isGrandPolo && !isDubaiApartments && !isNadAlSheba && !isForgotPassword && !isIslands && !isPromotion && !isHudayriyat && !isPalmJebelAli && !isDamacLagoons && !isManchesterCityYas && !isYasRivaReserve && !isAldarDubaiLaunch && !isPalmSpringsNakheel && !isMasaar && !isTheTropics && !isDeveloperPage && !isRoadshowLive && !isAttendance && <FooterSection />}
+            {pathname !== "/dashboard/landing-pages" && !isSplashComplete && !isAddressVillas && !isGrandPolo && !isNadAlSheba && !isForgotPassword && !isIslands && !isPromotion && !isHudayriyat && !isPalmJebelAli && !isDamacLagoons && !isManchesterCityYas && !isYasRivaReserve && !isAldarDubaiLaunch && !isPalmSpringsNakheel && !isMasaar && !isTheTropics && <SplashScreen logoData={spclLogo} onFadeComplete={() => setIsSplashComplete(true)} />}
         </>
     );
 }
