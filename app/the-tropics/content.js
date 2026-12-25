@@ -1,8 +1,7 @@
 // Content for The Tropics by DAMAC Properties landing page (/the-tropics).
-// Facts come from the project's published marketing material. Pricing,
-// sizes, payment plan and handover are not yet released by DAMAC Properties, so the
-// page sells the Expression of Interest (EOI) rather than inventing numbers.
-// Update the "TBA" values here once DAMAC Properties publishes the launch details.
+// Facts come from the project's published marketing material and DNK's launch
+// sheet (starting prices, 50/50 payment plan, 2030 handover, EOI from AED 15K).
+// Unit sizes are not published yet, so the page offers floor plans on request.
 
 const BASE = "/assets/the-tropics/";
 
@@ -21,6 +20,7 @@ export const IMAGES = {
   yoga: `${BASE}yoga.webp`,
   bedroom: `${BASE}bedroom.webp`,
   interior: `${BASE}interior.webp`,
+  studio: `${BASE}studio-apartment.webp`,
   campaign: `${BASE}campaign.webp`,
   jungleRiver: `${BASE}jungle-river.webp`,
   communitySquare: `${BASE}community-square.webp`,
@@ -37,10 +37,25 @@ export const IMAGES = {
 };
 
 export const HERO_STATS = [
-  { value: "Studio & 1 BR", label: "Apartments" },
-  { value: "26+", label: "Resort Amenities" },
-  { value: "24", label: "Residential Buildings" },
-  { value: "8 Min", label: "To Global Village" },
+  { value: "AED 699K", label: "Starting Price" },
+  { value: "50/50", label: "Payment Plan" },
+  { value: "2030", label: "Handover" },
+  { value: "AED 15K", label: "EOI From" },
+];
+
+// Shown in the payment plan panel.
+export const PRICE_HIGHLIGHTS = [
+  { label: "Launching from", value: "AED 699K", note: "≈ INR 1.77 Cr" },
+  { label: "Expected handover", value: "2030", note: "Pay 50% on completion" },
+  { label: "EOI from", value: "AED 15K", note: "Secure your unit early" },
+];
+
+// Percentages must add up to 100 — they also size the progress bar.
+export const PAYMENT_PLAN = [
+  { percent: 5, title: "Booking", when: "On booking", color: "#2FB7B3" },
+  { percent: 10, title: "Within 30 days", when: "Of booking", color: "#5EEAD4" },
+  { percent: 35, title: "During construction", when: "Over 3.5 years", color: "#D4AF7A" },
+  { percent: 50, title: "On handover", when: "Expected 2030", color: "#E7CB98" },
 ];
 
 export const TRUST_PILLARS = [
@@ -66,8 +81,8 @@ export const MARQUEE = [
 export const PROJECT_FACTS = [
   { value: "24", label: "Residential buildings across two phases" },
   { value: "9", label: "Residential floors above ground & podium" },
-  { value: "2", label: "Basement levels in every building" },
-  { value: "2027", label: "Expected first launch of the year by DAMAC Properties" },
+  { value: "2030", label: "Expected handover" },
+  { value: "50/50", label: "Payment plan — half on handover" },
 ];
 
 export const RESIDENCES = [
@@ -75,26 +90,39 @@ export const RESIDENCES = [
     id: "studio",
     title: "Studio Apartment",
     badge: "Compact Living",
-    subtitle: "An open, light-filled layout for first-time buyers, professionals and investors.",
-    image: IMAGES.interior,
-    alt: "Marble-clad arrival lobby at The Tropics by DAMAC Properties",
+    image: IMAGES.studio,
+    alt: "Bright apartment bedroom with blue accents, floor-to-ceiling windows and built-in wardrobes",
+    formUnit: "Studio",
     details: [
       { label: "Layout", value: "Open-plan studio" },
-      { label: "Size", value: "To be announced" },
-      { label: "Launch price", value: "To be announced" },
+      { label: "Starting price", value: "AED 699K" },
+      { label: "Handover", value: "2030" },
     ],
   },
   {
     id: "1br",
     title: "1-Bedroom Apartment",
     badge: "Extra Space",
-    subtitle: "A separate bedroom to unwind in, with resort living on your doorstep.",
     image: IMAGES.bedroom,
     alt: "Sunlit bedroom with floor-to-ceiling windows overlooking palm trees",
+    formUnit: "1 Bedroom",
     details: [
       { label: "Layout", value: "1 bedroom + living" },
-      { label: "Size", value: "To be announced" },
-      { label: "Launch price", value: "To be announced" },
+      { label: "Starting price", value: "AED 1.1M" },
+      { label: "Handover", value: "2030" },
+    ],
+  },
+  {
+    id: "1br-maid",
+    title: "1-Bedroom + Maid's",
+    badge: "Flexible Room",
+    image: IMAGES.interior,
+    alt: "Marble-clad interior with living and dining area at The Tropics by DAMAC Properties",
+    formUnit: "1 Bedroom + Maid's",
+    details: [
+      { label: "Layout", value: "1 bedroom + maid's room" },
+      { label: "Starting price", value: "AED 1.4M" },
+      { label: "Handover", value: "2030" },
     ],
   },
 ];
@@ -103,17 +131,17 @@ export const EOI_STEPS = [
   {
     step: "01",
     title: "Register Your Interest",
-    desc: "Share your preferred layout. Registering is free and places you on the priority list.",
+    desc: "Share your preferred layout and buying purpose. Registering is free and places you on the priority list.",
   },
   {
     step: "02",
-    title: "Receive Launch Details",
-    desc: "Get the official price list, floor plans and payment plan the moment DAMAC Properties releases them.",
+    title: "Get Prices & Floor Plans",
+    desc: "Your DNK adviser sends the full price list, floor plans and current availability.",
   },
   {
     step: "03",
-    title: "Choose Your Unit Early",
-    desc: "Your DNK adviser helps you select a unit and complete the booking at launch.",
+    title: "Secure Your Unit with an EOI",
+    desc: "Reserve your preferred unit with an EOI from AED 15K, then complete the booking with DAMAC Properties.",
   },
 ];
 
@@ -177,7 +205,7 @@ export const GALLERY_ITEMS = [
   { src: IMAGES.floatingPavilions, alt: "Floating pavilions and hot springs pools along the lagoon", label: "Hot Springs" },
   { src: IMAGES.yoga, alt: "Floating yoga decks on the lagoon", label: "Floating Yoga" },
   { src: IMAGES.lagoonWide, alt: "Lagoon with beach cabanas and tropical islands", label: "The Lagoon" },
-  { src: IMAGES.bedroom, alt: "Bedroom interior with palm views", label: "Bedroom" },
+  { src: IMAGES.bedroom, alt: "Bedroom interior with floor-to-ceiling windows", label: "Bedroom" },
   { src: IMAGES.waterfallYoga, alt: "Waterfall and beach beside the lagoon", label: "Waterfall Beach" },
   { src: IMAGES.interior, alt: "Marble lobby with sculptural chandelier", label: "Arrival Lobby" },
   { src: IMAGES.jungleRiver, alt: "Jungle river with kayakers and bird towers", label: "Jungle River" },
@@ -187,32 +215,33 @@ export const GALLERY_ITEMS = [
 ];
 
 export const LOCATION_TIMES = [
-  { time: "8", place: "Global Village" },
-  { time: "12", place: "IMG Worlds of Adventure" },
-  { time: "13", place: "Dubai Miracle Garden" },
-  { time: "30", place: "Burj Al Arab" },
-  { time: "30–40", place: "Al Maktoum International Airport" },
-  { time: "40", place: "The Dubai Mall" },
-  { time: "40", place: "Palm Jumeirah" },
-  { time: "45", place: "Dubai International Airport" },
+  { time: "10", place: "Al Maktoum International Airport" },
+  { time: "15", place: "Global Village" },
+  { time: "20", place: "Downtown Dubai & Burj Khalifa" },
+  { time: "20", place: "Dubai Marina & Palm Jumeirah" },
+  { time: "30", place: "JAFZA (Jebel Ali Free Zone)" },
 ];
 
 export const FAQ_ITEMS = [
   {
     q: "Where is The Tropics by DAMAC Properties located?",
-    a: "The Tropics is part of DAMAC Islands, the island-themed master community by DAMAC Properties in Al Yalayis 1, Dubailand, Dubai. It is about 8 minutes from Global Village and 30–40 minutes from Al Maktoum International Airport.",
+    a: "The Tropics is part of DAMAC Islands, the island-themed master community by DAMAC Properties in Al Yalayis 1, Dubailand, Dubai. It is about 10 minutes from Al Maktoum International Airport, 15 minutes from Global Village and 20 minutes from Downtown Dubai, Dubai Marina and Palm Jumeirah.",
   },
   {
     q: "What types of homes are available at The Tropics?",
-    a: "The Tropics offers studio and 1-bedroom apartments. They add compact home options to DAMAC Islands, alongside the community's townhouses and villas, and suit first-time buyers, working professionals, couples and investors.",
+    a: "The Tropics offers studios, 1-bedroom apartments and 1-bedroom apartments with a maid's room. They add compact home options to DAMAC Islands, alongside the community's townhouses and villas, and suit first-time buyers, working professionals, couples and investors.",
   },
   {
     q: "What is the starting price of The Tropics?",
-    a: "DAMAC Properties has not yet announced launch prices. Register your interest and a DNK adviser will send you the official price list as soon as it is released.",
+    a: "Studios start from AED 699K (about INR 1.77 Cr), 1-bedroom apartments from AED 1.1M and 1-bedroom + maid's apartments from AED 1.4M. Register your interest and a DNK adviser will send you the full price list and current availability.",
   },
   {
     q: "What is the payment plan?",
-    a: "The payment plan, booking amount and payment milestones will be announced by DAMAC Properties at launch. Registered clients receive the details first.",
+    a: "The Tropics has a 50/50 payment plan: 5% on booking, 10% within 30 days, 35% over 3.5 years during construction and the remaining 50% on handover.",
+  },
+  {
+    q: "When is the expected handover?",
+    a: "Handover is expected in 2030.",
   },
   {
     q: "How big is the project?",
@@ -224,7 +253,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: "What does registering an Expression of Interest (EOI) mean?",
-    a: "Registering through this page is a free, no-obligation enquiry. It puts you on DNK's priority list for launch details. It is not a reservation or payment; any booking is made directly with the developer at launch.",
+    a: "An EOI lets you secure your preferred unit early, starting from AED 15K. Registering your interest through this page is separate: it is free, has no obligation and is not a booking. A DNK adviser will explain the EOI and booking steps with DAMAC Properties.",
   },
   {
     q: "Can brokers or agents register through this page?",

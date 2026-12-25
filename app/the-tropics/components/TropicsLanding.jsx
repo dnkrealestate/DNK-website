@@ -55,6 +55,8 @@ import {
   IMAGES,
   LIFESTYLE,
   LOCATION_TIMES,
+  PAYMENT_PLAN,
+  PRICE_HIGHLIGHTS,
   MARQUEE,
   PHONE,
   PHONE_DISPLAY,
@@ -67,6 +69,7 @@ import {
 const NAV_LINKS = [
   { label: "Overview", id: "overview" },
   { label: "Residences", id: "residences" },
+  { label: "Payment Plan", id: "register-early" },
   { label: "Lifestyle", id: "lifestyle" },
   { label: "Amenities", id: "amenities" },
   { label: "Gallery", id: "gallery" },
@@ -120,13 +123,17 @@ function Wave({ fill, position = "bottom", flip = false }) {
       preserveAspectRatio="none"
       className="tropics-wave"
       style={{
+        // The path runs a few units past the viewBox edge and overflow stays
+        // visible, so the seam row is fully painted even when the parent
+        // section clips with overflow-hidden (otherwise a 1px dark line shows).
+        overflow: "visible",
         [position]: -1,
         transform: `${position === "top" ? "rotate(180deg)" : ""} ${flip ? "scaleX(-1)" : ""}`.trim() || undefined,
       }}
     >
       <path
         fill={fill}
-        d="M0,52 C180,86 360,18 540,34 C720,50 840,84 1020,70 C1200,56 1320,22 1440,38 L1440,90 L0,90 Z"
+        d="M0,52 C180,86 360,18 540,34 C720,50 840,84 1020,70 C1200,56 1320,22 1440,38 L1440,96 L0,96 Z"
       />
     </svg>
   );
@@ -285,7 +292,7 @@ function Hero({ onOpenModal }) {
             >
               <span className="w-2 h-2 rounded-full bg-[#5EEAD4] animate-pulse" />
               <span className="text-white/90 text-[11px] font-semibold tracking-[0.2em] uppercase">
-                New Launch · EOI Now Open
+                New Launch · EOI from AED 15K
               </span>
             </motion.div>
 
@@ -316,7 +323,7 @@ function Hero({ onOpenModal }) {
               transition={{ duration: 0.7, delay: 0.18 }}
               className="text-white/85 text-base sm:text-lg max-w-xl leading-relaxed mb-8"
             >
-              Studio and 1-bedroom apartments where lagoons, leisure and resort-style living shape every day — with{" "}
+              Studios, 1-bedroom and 1-bedroom + maid's apartments where lagoons, leisure and resort-style living shape every day — with{" "}
               <strong className="text-white font-semibold">26+ amenities</strong> including the Aqua Dome, hot springs spa and a jungle river.
             </motion.p>
 
@@ -373,7 +380,7 @@ function Hero({ onOpenModal }) {
             <p className="tropics-eyebrow text-[#5EEAD4] mb-2">Priority Registration</p>
             <h2 className="tropics-card-title text-white mb-1.5">Be first at launch</h2>
             <p className="text-white/70 text-[13px] sm:text-sm mb-5">
-              Register your interest to receive the launch price list, floor plans and payment plan before public release.
+              Register your interest to receive the full price list, floor plans and payment plan.
             </p>
             <TropicsForm theme="dark" compact defaultDocument="Launch Price List & Floor Plans" submitLabel="Register My Interest" />
           </motion.div>
@@ -446,7 +453,7 @@ function Overview({ onOpenModal }) {
             <Image src={IMAGES.pool} alt="Resort pool with cabanas and The Tropics signage" fill sizes="(min-width:1024px) 45vw, 90vw" className="object-cover" />
           </div>
           <div className="tropics-zoom absolute bottom-0 left-0 w-[52%] h-[48%] rounded-[28px] overflow-hidden border-[6px] border-[#FBF8F2] shadow-2xl shadow-[#073D42]/25">
-            <Image src={IMAGES.bedroom} alt="Bedroom with floor-to-ceiling windows and palm views" fill sizes="(min-width:1024px) 26vw, 50vw" className="object-cover" />
+            <Image src={IMAGES.bedroom} alt="Bedroom with floor-to-ceiling windows" fill sizes="(min-width:1024px) 26vw, 50vw" className="object-cover" />
           </div>
           <div className="absolute bottom-[14%] right-[4%] rounded-2xl bg-[#04262A] text-white px-5 py-4 shadow-xl">
             <p className="tropics-display text-[#E7CB98] text-3xl font-semibold leading-none">26+</p>
@@ -513,7 +520,7 @@ function Residences({ onOpenModal }) {
                 Studios &amp; <em className="text-[#0E7C6B]">one-bedroom</em> apartments
               </>
             }
-            subtitle="Warm stone tones, soft fabrics and generous glazing frame views of the palms. Sizes and launch prices will be released by DAMAC Properties — register now to receive them first."
+            subtitle="Studios, 1-bedroom and 1-bedroom + maid's apartments with bright, modern interiors. Prices start from AED 699K with a 50/50 payment plan."
           />
           <motion.ul {...fadeUp} className="flex flex-wrap gap-2 lg:max-w-sm lg:justify-end">
             {["First-time buyers", "Professionals", "Couples", "Investors"].map((tag) => (
@@ -524,7 +531,7 @@ function Residences({ onOpenModal }) {
           </motion.ul>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6 lg:gap-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
           {RESIDENCES.map((unit, i) => (
             <motion.article
               key={unit.id}
@@ -532,8 +539,8 @@ function Residences({ onOpenModal }) {
               transition={{ ...fadeUp.transition, delay: i * 0.1 }}
               className="group rounded-[30px] bg-[#FBF8F2] overflow-hidden shadow-xl shadow-[#073D42]/10 flex flex-col"
             >
-              <div className="tropics-zoom relative h-64 sm:h-80 overflow-hidden">
-                <Image src={unit.image} alt={unit.alt} fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" />
+              <div className="tropics-zoom relative h-64 sm:h-72 overflow-hidden">
+                <Image src={unit.image} alt={unit.alt} fill sizes="(min-width:1024px) 33vw, (min-width:768px) 50vw, 100vw" className="object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#04262A]/55 via-transparent to-transparent" />
                 <span className="absolute top-4 left-4 rounded-full bg-[#FBF8F2]/95 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#073D42]">
                   {unit.badge}
@@ -541,7 +548,6 @@ function Residences({ onOpenModal }) {
                 <h3 className="tropics-card-title absolute bottom-5 left-6 right-6 text-white">{unit.title}</h3>
               </div>
               <div className="p-6 sm:p-8 flex flex-col flex-1">
-                <p className="text-[#06292C]/70 text-[15px] mb-6">{unit.subtitle}</p>
                 <dl className="divide-y divide-[#073D42]/10 border-y border-[#073D42]/10 mb-7">
                   {unit.details.map((d) => (
                     <div key={d.label} className="flex items-center justify-between py-3 text-sm">
@@ -555,22 +561,22 @@ function Residences({ onOpenModal }) {
                     type="button"
                     onClick={() =>
                       onOpenModal({
-                        title: `${unit.title} — Launch Price`,
-                        unit: unit.id === "studio" ? "Studio" : "1 Bedroom",
-                        document: `${unit.title} Launch Price & Floor Plan`,
-                        submitLabel: "Send Me the Launch Price",
+                        title: `${unit.title} — Price List`,
+                        unit: unit.formUnit,
+                        document: `${unit.title} Price List & Floor Plan`,
+                        submitLabel: "Send Me the Price List",
                       })
                     }
                     className="tropics-btn-gold inline-flex items-center gap-2 rounded-full font-bold px-5 py-3 text-sm"
                   >
-                    Get Launch Price <IoArrowForward />
+                    Get Price List <IoArrowForward />
                   </button>
                   <button
                     type="button"
                     onClick={() =>
                       onOpenModal({
                         title: `${unit.title} — Floor Plan`,
-                        unit: unit.id === "studio" ? "Studio" : "1 Bedroom",
+                        unit: unit.formUnit,
                         document: `${unit.title} Floor Plan`,
                         submitLabel: "Send Me the Floor Plan",
                       })
@@ -665,7 +671,7 @@ function Reel({ onOpenModal }) {
                 The Tropics, <em className="text-[#0E7C6B]">in motion</em>
               </>
             }
-            subtitle="A first look at the newest island address from DAMAC Properties. Register now to be among the first to receive the full launch details, prices and floor plans."
+            subtitle="A first look at the newest island address from DAMAC Properties. Register now to receive the price list, floor plans and payment plan."
           />
           <motion.div {...fadeUp} className="mt-8 flex flex-wrap gap-3">
             <button
@@ -736,6 +742,56 @@ function Reel({ onOpenModal }) {
   );
 }
 
+/* 50/50 payment plan: headline figures on the left, milestones on the right.
+   The bar's segments are sized by each milestone's percentage. */
+function PaymentPlan() {
+  return (
+    <motion.div
+      {...fadeUp}
+      className="mt-14 rounded-[30px] border border-white/12 bg-[#04262A]/60 backdrop-blur-md p-6 sm:p-10 grid lg:grid-cols-[0.95fr_1.05fr] gap-10 lg:gap-14 items-center"
+    >
+      <div>
+        <p className="tropics-eyebrow text-[#5EEAD4] mb-3">Payment Plan</p>
+        <p className="tropics-display text-[#E7CB98] text-6xl sm:text-7xl font-medium leading-none mb-3">
+          50<span className="text-white/35 mx-1">/</span>50
+        </p>
+        <p className="text-white/75 text-[15px] mb-7">Pay 50% during construction and the remaining 50% on handover.</p>
+        <dl className="grid grid-cols-1 sm:grid-cols-3 gap-px rounded-2xl overflow-hidden bg-white/10 border border-white/10">
+          {PRICE_HIGHLIGHTS.map((h) => (
+            <div key={h.label} className="bg-[#04262A]/70 px-4 py-4">
+              <dt className="text-white/60 text-[10.5px] uppercase tracking-[0.16em] font-semibold mb-1.5">{h.label}</dt>
+              <dd className="m-0">
+                <span className="block tropics-display text-white text-2xl font-semibold leading-tight whitespace-nowrap">{h.value}</span>
+                <span className="block text-[12px] text-[#E7CB98]/85 mt-0.5">{h.note}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div>
+        <div className="flex h-3 gap-[3px] rounded-full overflow-hidden" aria-hidden="true">
+          {PAYMENT_PLAN.map((p) => (
+            <span key={p.title} style={{ width: `${p.percent}%`, background: p.color }} />
+          ))}
+        </div>
+        <ol className="mt-7 grid grid-cols-2 gap-x-5 gap-y-7">
+          {PAYMENT_PLAN.map((p) => (
+            <li key={p.title} className="border-l-2 pl-4" style={{ borderColor: p.color }}>
+              <p className="tropics-display text-white text-4xl sm:text-5xl font-medium leading-none mb-2">
+                {p.percent}
+                <span className="text-xl text-white/60">%</span>
+              </p>
+              <p className="font-bold text-[15px] mb-0.5">{p.title}</p>
+              <p className="text-white/60 text-[13px] m-0">{p.when}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </motion.div>
+  );
+}
+
 function RegisterEarly({ onOpenModal }) {
   return (
     <section id="register-early" className="relative bg-[#073D42] text-white pt-28 pb-20 sm:pt-36 sm:pb-28 px-4 sm:px-6 lg:px-8 overflow-hidden scroll-mt-20">
@@ -749,16 +805,18 @@ function RegisterEarly({ onOpenModal }) {
         <SectionHeader
           light
           center
-          eyebrow="Expression of Interest"
+          eyebrow="Payment Plan & EOI"
           title={
             <>
               Secure your place <em className="text-[#E7CB98]">before launch</em>
             </>
           }
-          subtitle="The Tropics is expected to be the first launch of 2027 by DAMAC Properties. Prices, the payment plan and handover dates will be announced at launch — registered clients hear first."
+          subtitle="Launching from AED 699K with a 50/50 payment plan and handover expected in 2030. Secure your preferred unit with an EOI from just AED 15K."
         />
 
-        <div className="grid md:grid-cols-3 gap-5 mt-14">
+        <PaymentPlan />
+
+        <div className="grid md:grid-cols-3 gap-5 mt-6">
           {EOI_STEPS.map((s, i) => (
             <motion.div
               key={s.step}
@@ -1070,7 +1128,7 @@ function Location({ onOpenModal }) {
                 Connected to <em className="text-[#0E7C6B]">the best of Dubai</em>
               </>
             }
-            subtitle="DAMAC Islands sits in Al Yalayis 1, Dubailand — close to Dubai's family attractions, with easy road links to the city's beaches and both airports."
+            subtitle="DAMAC Islands sits in Al Yalayis 1, Dubailand — minutes from Al Maktoum International Airport, with quick road links to Downtown Dubai, Dubai Marina and Jebel Ali."
           />
 
           <motion.ul {...fadeUp} className="mt-9 divide-y divide-[#073D42]/10 border-y border-[#073D42]/10">
@@ -1084,7 +1142,6 @@ function Location({ onOpenModal }) {
               </li>
             ))}
           </motion.ul>
-          <p className="text-[12px] text-[#06292C]/50 mt-3">Approximate driving times; traffic conditions vary.</p>
         </div>
 
         <motion.div {...fadeUp} className="relative">
@@ -1200,7 +1257,7 @@ function Contact() {
                 Find your place in <em className="text-[#E7CB98]">The Tropics</em>
               </>
             }
-            subtitle="Register your interest and a DNK Real Estate adviser will share the launch price list, floor plans and payment plan as soon as DAMAC Properties releases them."
+            subtitle="Register your interest and a DNK Real Estate adviser will share the full price list, floor plans and payment plan."
           />
           <motion.ul {...fadeUp} className="mt-8 space-y-3">
             {TRUST_PILLARS.map((t) => (
@@ -1412,7 +1469,7 @@ function Modal({ context, onClose }) {
             {context.title || "Register Your Interest"}
           </h3>
           <p className="text-xs text-[#06292C]/65 mb-5">
-            Receive the launch price list, floor plans and payment plan as soon as DAMAC Properties releases them.
+            Receive the full price list, floor plans and payment plan from a DNK adviser.
           </p>
           <TropicsForm
             theme="light"

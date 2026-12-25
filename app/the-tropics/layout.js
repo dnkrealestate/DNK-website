@@ -16,20 +16,20 @@ const manrope = Manrope({
   display: "swap",
 });
 
-const TITLE = "The Tropics by DAMAC Properties | Studio & 1BR at DAMAC Islands";
+const TITLE = "The Tropics by DAMAC Properties | From AED 699K at DAMAC Islands";
 const DESCRIPTION =
-  "Register your interest in The Tropics by DAMAC Properties at DAMAC Islands, Dubailand — studio & 1-bedroom apartments with lagoons, Aqua Dome, hot springs spa and 26+ resort amenities. Get launch prices & floor plans from DNK Real Estate.";
+  "The Tropics by DAMAC Properties at DAMAC Islands, Dubailand — studios from AED 699K, 1BR from AED 1.1M. 50/50 payment plan, handover 2030, EOI from AED 15K. Get the price list & floor plans.";
 const OG_IMAGE = `https://www.dnkre.com${IMAGES.hero}`;
 
 export const metadata = {
   title: TITLE,
   description: DESCRIPTION,
   keywords:
-    "The Tropics by DAMAC Properties, The Tropics by DAMAC, The Tropics DAMAC Islands, DAMAC Islands apartments, DAMAC Islands studio, DAMAC 1 bedroom apartment Dubai, DAMAC new launch 2027, DAMAC Islands Dubailand, The Tropics price, The Tropics payment plan",
+    "The Tropics by DAMAC Properties, The Tropics by DAMAC, The Tropics DAMAC Islands, DAMAC Islands apartments, DAMAC Islands studio, DAMAC 1 bedroom apartment Dubai, DAMAC Islands 50/50 payment plan, DAMAC Islands Dubailand, The Tropics price, The Tropics payment plan",
   openGraph: {
     title: TITLE,
     description:
-      "Studio & 1-bedroom apartments at DAMAC Islands with lagoons, Aqua Dome and 26+ amenities. Register your interest for launch prices and floor plans.",
+      "Studios from AED 699K at DAMAC Islands — 50/50 payment plan, handover 2030, EOI from AED 15K. Lagoons, Aqua Dome and 26+ resort amenities.",
     url: PAGE_URL,
     siteName: "DNK Real Estate",
     type: "website",
@@ -45,7 +45,7 @@ export const metadata = {
   twitter: {
     card: "summary_large_image",
     title: "The Tropics by DAMAC Properties | DAMAC Islands",
-    description: "Studio & 1BR apartments with lagoons and 26+ resort amenities. Register your interest today.",
+    description: "Studios from AED 699K, 50/50 payment plan, handover 2030. EOI from AED 15K.",
     images: [OG_IMAGE],
   },
   alternates: {
@@ -63,14 +63,12 @@ export const metadata = {
   },
 };
 
-// No price yet, so this is described as an apartment complex rather than a
-// Product with an Offer — Google requires a real price on Offer markup.
 const residenceSchema = {
   "@context": "https://schema.org",
   "@type": "ApartmentComplex",
   name: "The Tropics by DAMAC Properties",
   description:
-    "Studio and 1-bedroom apartments by DAMAC Properties at DAMAC Islands, Al Yalayis 1, Dubailand, Dubai, with lagoons, an Aqua Dome, hot springs spa and more than 26 amenities.",
+    "Studios, 1-bedroom and 1-bedroom + maid's apartments by DAMAC Properties at DAMAC Islands, Al Yalayis 1, Dubailand, Dubai. Prices from AED 699K, 50/50 payment plan and expected handover in 2030, with lagoons, an Aqua Dome, hot springs spa and more than 26 amenities.",
   url: PAGE_URL,
   image: OG_IMAGE,
   address: {

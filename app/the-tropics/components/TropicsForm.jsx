@@ -11,7 +11,7 @@ import { isValidPhoneNumber, getPhoneValidationMessage } from "@/utils/validateP
 import { useGclid } from "@/app/hooks/useGclid";
 import { PHONE, WHATSAPP_TEXT } from "../content";
 
-const UNIT_CHOICES = ["Studio", "1 Bedroom", "Both Layouts"];
+const UNIT_CHOICES = ["Studio", "1 Bedroom", "1 Bedroom + Maid's"];
 const PURPOSE_CHOICES = ["Own Stay", "Investment / Rental", "Holiday Home"];
 const SOURCE = "The Tropics by DAMAC Properties Landing Page (DAMAC Islands - EOI)";
 
@@ -40,6 +40,7 @@ export default function TropicsForm({
 
   const validate = () => {
     const e = {};
+    if (!purpose) e.purpose = "Please select your buying purpose.";
     if (!fullName.trim()) e.fullName = "Full name is required.";
     if (!email.trim()) {
       e.email = "Email is required.";
@@ -63,7 +64,7 @@ export default function TropicsForm({
   const buildSummary = () => {
     const parts = [];
     if (unitType) parts.push(`Preferred Unit: ${unitType}`);
-    if (purpose) parts.push(`Buyer Goal: ${purpose}`);
+    if (purpose) parts.push(`Buying Purpose: ${purpose}`);
     if (contactMethod) parts.push(`Preferred Contact: ${contactMethod}`);
     if (defaultDocument) parts.push(`Requested: ${defaultDocument}`);
     return parts;
@@ -100,6 +101,7 @@ export default function TropicsForm({
 
     track("The Tropics DAMAC Lead Submitted", {
       unitType: unitType || "none",
+      purpose: purpose || "none",
       document: defaultDocument || "none",
     });
 
@@ -142,6 +144,7 @@ export default function TropicsForm({
           user_email: email.trim(),
           user_phone: phoneNumber,
           unit_type: unitType || "Not decided",
+          buying_purpose: purpose,
           document_requested: defaultDocument || "none",
         });
       }
@@ -149,8 +152,8 @@ export default function TropicsForm({
       Swal.fire({
         title: `Thank you, ${fullName.trim()}!`,
         html: `<p style="margin:0;color:#4B5563;">You're on the priority list for The Tropics by DAMAC Properties. A DNK adviser will share the ${
-          defaultDocument ? defaultDocument.toLowerCase() : "launch price list & floor plans"
-        } as soon as they're released. This is an enquiry, not a reservation or payment.</p>`,
+          defaultDocument ? defaultDocument.toLowerCase() : "price list & floor plans"
+        } shortly. This is an enquiry, not a reservation or payment.</p>`,
         icon: "success",
         confirmButtonColor: "#073D42",
       });
@@ -182,6 +185,15 @@ export default function TropicsForm({
     ? "w-full h-11 rounded-xl border border-[#073D42]/15 bg-[#FBF8F2] px-3.5 text-[16px] md:text-sm text-[#06292C] focus:border-[#2FB7B3] focus:outline-none transition-colors"
     : "w-full h-11 rounded-xl border border-white/15 bg-[#06323A] px-3.5 text-[16px] md:text-sm text-white focus:border-[#D4AF7A] focus:outline-none transition-colors";
 
+  const chipCls = (active) =>
+    `rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-all ${
+      active
+        ? "bg-[#D4AF7A] border-[#D4AF7A] text-[#04262A]"
+        : isLight
+        ? "border-[#073D42]/15 bg-[#FBF8F2] text-[#06292C]/75 hover:border-[#2FB7B3]/60"
+        : "border-white/15 bg-white/[0.05] text-white/80 hover:border-white/35"
+    }`;
+
   const errorCls = isLight ? "text-red-600 text-xs mt-1 mb-0" : "text-red-300 text-xs mt-1 mb-0";
 
   return (
@@ -199,19 +211,40 @@ export default function TropicsForm({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setUnitType(active ? "" : choice)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-all ${
-                  active
-                    ? "bg-[#D4AF7A] border-[#D4AF7A] text-[#04262A]"
-                    : isLight
-                    ? "border-[#073D42]/15 bg-[#FBF8F2] text-[#06292C]/75 hover:border-[#2FB7B3]/60"
-                    : "border-white/15 bg-white/[0.05] text-white/80 hover:border-white/35"
-                }`}
+                className={chipCls(active)}
               >
                 {choice}
               </button>
             );
           })}
         </div>
+      </div>
+
+      <div role="radiogroup" aria-labelledby={`${uid}-purpose`}>
+        <span id={`${uid}-purpose`} className={labelCls}>
+          Buying Purpose *
+        </span>
+        <div className="flex flex-wrap gap-1.5">
+          {PURPOSE_CHOICES.map((choice) => {
+            const active = purpose === choice;
+            return (
+              <button
+                key={choice}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => {
+                  setPurpose(choice);
+                  setErrors((prev) => ({ ...prev, purpose: undefined }));
+                }}
+                className={chipCls(active)}
+              >
+                {choice}
+              </button>
+            );
+          })}
+        </div>
+        {errors.purpose && <p className={errorCls}>{errors.purpose}</p>}
       </div>
 
       <div>
@@ -273,20 +306,7 @@ export default function TropicsForm({
       </div>
 
       {!compact && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label htmlFor={`${uid}-purpose`} className={labelCls}>
-              Buying Purpose
-            </label>
-            <select id={`${uid}-purpose`} className={selectCls} value={purpose} onChange={(e) => setPurpose(e.target.value)}>
-              <option value="">Select purpose</option>
-              {PURPOSE_CHOICES.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div>
           <div>
             <label htmlFor={`${uid}-contact`} className={labelCls}>
               Preferred Contact
@@ -333,7 +353,7 @@ export default function TropicsForm({
         </a>
       </div>
 
-      <p className={`text-[11px] leading-snug ${isLight ? "text-[#06292C]/50" : "text-white/45"}`}>
+      <p className={`text-[11.5px] leading-snug font-bold ${isLight ? "text-[#06292C]/80" : "text-white/85"}`}>
         For home buyers and investors only. We are unable to assist brokers or agents through this form.
       </p>
     </form>
