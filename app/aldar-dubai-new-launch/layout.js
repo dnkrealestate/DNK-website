@@ -16,13 +16,6 @@ export const metadata = {
     "The Grounds by Aldar near Dubai Silicon Oasis: 3 & 4-bedroom townhouses from AED 2.65M, semi-detached and independent villas. 5% down payment, 60/40 plan.",
   keywords:
     "The Grounds by Aldar, The Grounds Dubai, Aldar townhouses Dubai, Aldar villas Dubai, Aldar semi-detached villas, Dubai Silicon Oasis townhouses, Dubai Holding Aldar, The Grounds payment plan 60/40",
-  icons: {
-    icon: [
-      { url: "/assets/aldar-dubai-launch/logos/logo-aldar-ink.svg", type: "image/svg+xml" },
-    ],
-    shortcut: "/assets/aldar-dubai-launch/logos/logo-aldar-ink.svg",
-    apple: "/assets/aldar-dubai-launch/logos/logo-aldar-ink.svg",
-  },
   openGraph: {
     title: "The Grounds by Aldar, Dubai | Townhouses from AED 2.65M",
     description:

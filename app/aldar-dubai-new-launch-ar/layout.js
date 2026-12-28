@@ -24,13 +24,6 @@ export const metadata = {
     "The Grounds من ألدار بالقرب من واحة دبي للسيليكون: تاون هاوس 3 و4 غرف نوم من 2.65 مليون درهم، وفيلات شبه منفصلة ومستقلة. دفعة أولى 5% وخطة دفع 60/40.",
   keywords:
     "The Grounds by Aldar, The Grounds من ألدار, تاون هاوس ألدار دبي, فيلات ألدار دبي, فيلات شبه منفصلة دبي, تاون هاوس واحة دبي للسيليكون, دبي القابضة ألدار, خطة دفع 60/40",
-  icons: {
-    icon: [
-      { url: "/assets/aldar-dubai-launch/logos/logo-aldar-ink.svg", type: "image/svg+xml" },
-    ],
-    shortcut: "/assets/aldar-dubai-launch/logos/logo-aldar-ink.svg",
-    apple: "/assets/aldar-dubai-launch/logos/logo-aldar-ink.svg",
-  },
   openGraph: {
     title: "The Grounds من ألدار في دبي | تاون هاوس من 2.65 مليون درهم",
     description:
