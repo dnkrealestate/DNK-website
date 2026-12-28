@@ -32,9 +32,9 @@ export default function NewYearSnowCanvas({
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
     let rafId = null;
     let lastTime = performance.now();
     let pointerWindTarget = 0;
@@ -56,13 +56,26 @@ export default function NewYearSnowCanvas({
     };
 
     const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
+      const rect = canvas.getBoundingClientRect();
+      const nextW = Math.max(1, Math.round(rect.width || window.innerWidth));
+      const nextH = Math.max(1, Math.round(rect.height || window.innerHeight));
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pixelW = Math.ceil(nextW * nextDpr);
+      const pixelH = Math.ceil(nextH * nextDpr);
+
+      width = nextW;
+      height = nextH;
+      dpr = nextDpr;
+
+      if (canvas.width !== pixelW || canvas.height !== pixelH) {
+        canvas.width = pixelW;
+        canvas.height = pixelH;
+      }
+
+      // Reset to identity before clearing so fractional Windows DPR (1.25/1.5)
+      // never leaves un-cleared stale GPU edge pixels.
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
@@ -256,7 +269,11 @@ export default function NewYearSnowCanvas({
       lastTime = now;
       const t = now * 0.001;
 
-      ctx.clearRect(0, 0, width, height);
+      // Always clear the entire raw backing store in identity transform to
+      // prevent fractional-DPR edge residue / smeared GPU tiles on Chrome/Windows.
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       // Re-check annual Dubai-time schedule every 30s for midnight transitions
       nextDayCheckIn -= dt;
@@ -358,19 +375,30 @@ export default function NewYearSnowCanvas({
         ctx.save();
         ctx.globalAlpha = Math.max(0, fade * 0.55);
         ctx.strokeStyle = s.color;
-        ctx.lineWidth = Math.max(0.6, s.size * 0.65);
+        ctx.lineWidth = Math.min(2.6, Math.max(0.6, s.size * 0.65));
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(s.px, s.py);
         ctx.lineTo(s.x, s.y);
         ctx.stroke();
 
+        // Use a radial gradient glow instead of ctx.shadowBlur — shadowBlur triggers
+        // a known Windows Chrome/ANGLE GPU tile-smear bug at fractional DPR (1.25/1.5).
+        const coreR = Math.max(0.5, s.size * (1 - progress * 0.45));
+        const glowR = coreR * 3.2;
+        ctx.globalAlpha = Math.max(0, fade * 0.48);
+        const glow = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, glowR);
+        glow.addColorStop(0, "rgba(250, 194, 90, 0.9)");
+        glow.addColorStop(1, "rgba(250, 194, 90, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
         ctx.globalAlpha = Math.max(0, fade);
         ctx.fillStyle = s.color;
-        ctx.shadowColor = "#fac25a";
-        ctx.shadowBlur = 8;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.size * (1 - progress * 0.45), 0, Math.PI * 2);
+        ctx.arc(s.x, s.y, coreR, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -449,7 +477,8 @@ export default function NewYearSnowCanvas({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 z-30 pointer-events-none select-none"
+      className="fixed inset-0 w-full h-full z-30 pointer-events-none select-none overflow-hidden"
+      style={{ transform: "translateZ(0)" }}
     />
   );
 }
