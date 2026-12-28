@@ -5,6 +5,8 @@ import OffPlanProjectGridList from './components/OffPlanProjectGridList';
 import { getPartner } from '@/services/partnerServices';
 import { getPaginatedProjectList } from '@/services/projectServices';
 import TalkSection from '../components/talkSection/TalkSection';
+import NewYearTheme from '../components/newYear/NewYearTheme';
+import NewYearHeroOverlay from '../components/newYear/NewYearHeroOverlay';
 
 const keywords = [
     "Latest",
@@ -135,12 +137,16 @@ export default async function page() {
     }
 
   return (
-      <>
+      <div className="ny-home-root relative">
           <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdSchema) }}
           />
-          <SubBanner />
+          <NewYearTheme />
+          <div className="ny-hero-stage relative overflow-hidden">
+              <SubBanner />
+              <NewYearHeroOverlay />
+          </div>
           <OffPlanProjectGridList
               partnerData={partnerData}
               initialData={initialProjects.data}
@@ -148,6 +154,6 @@ export default async function page() {
               initialFilterOptions={initialProjects.filterOptions}
           />
           <TalkSection />
-      </>
+      </div>
   )
 }

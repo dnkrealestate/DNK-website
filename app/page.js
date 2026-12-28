@@ -17,6 +17,8 @@ import { getCreatedTime } from "@/utils/projectSort";
 import PartnerSection from "./components/partner/PartnerSection";
 import TalkSection from "./components/talkSection/TalkSection";
 import LazyRender from "./components/LazyRender";
+import NewYearTheme from "./components/newYear/NewYearTheme";
+import NewYearHeroOverlay from "./components/newYear/NewYearHeroOverlay";
 
 
 /* ✅ ISR: regenerate once per month */
@@ -124,8 +126,12 @@ export default async function Home() {
     .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
   
   return (
-    <>
-      <BannerHome banner={bannerData} event={eventData} ad={adData} />
+    <div className="ny-home-root relative">
+      <NewYearTheme />
+      <div className="ny-hero-stage relative overflow-hidden">
+        <BannerHome banner={bannerData} event={eventData} ad={adData} />
+        <NewYearHeroOverlay />
+      </div>
       <ProjectList projects={filteredProjects} />
       <AboutSection banner={bannerData}/>
       <NewsList mainNews={mainNews} SliderNews={SliderNews} />
@@ -141,7 +147,7 @@ export default async function Home() {
         <PartnerSection partnerData={partnerData} />
       </LazyRender>
       <TalkSection />
-    </>
+    </div>
   );
 }
 

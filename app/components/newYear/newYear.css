@@ -1,0 +1,203 @@
+/* ==========================================================================
+   DNK Real Estate — Homepage New Year 2027 Luxury Snowfall Theme
+   Strictly scoped under .ny-home-root so no other routes are affected.
+   ========================================================================== */
+
+.ny-home-root {
+  position: relative;
+  overflow-x: clip;
+}
+
+/* ---------- Luxury Frosted Greeting Bar ---------- */
+.ny-greeting-bar {
+  position: relative;
+  z-index: 20;
+  background:
+    radial-gradient(ellipse 60% 180% at 15% 50%, rgba(250, 194, 90, 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 180% at 85% 50%, rgba(206, 135, 69, 0.16), transparent 70%),
+    linear-gradient(90deg, #07080c 0%, #0e131d 50%, #07080c 100%);
+  border-top: 1px solid rgba(250, 194, 90, 0.22);
+  border-bottom: 1px solid rgba(250, 194, 90, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.ny-greeting-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    transparent 42%,
+    rgba(250, 194, 90, 0.08) 50%,
+    transparent 58%,
+    transparent 100%
+  );
+  background-size: 260% 100%;
+  animation: ny-shimmer-sweep 8s ease-in-out infinite;
+}
+
+@keyframes ny-shimmer-sweep {
+  0% {
+    background-position: 160% 0;
+  }
+  55%,
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+.ny-year-pill {
+  background: linear-gradient(135deg, #fff1c2 0%, #fac25a 48%, #ce8745 100%);
+  color: #0b0c10;
+  box-shadow:
+    0 0 14px rgba(250, 194, 90, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.ny-year-pill:hover {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow:
+    0 0 22px rgba(250, 194, 90, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.ny-countdown-chip {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(250, 194, 90, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.ny-gold-text {
+  background: linear-gradient(90deg, #fff5d6 0%, #fac25a 45%, #ce8745 85%, #ffe6a8 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ny-text-glint 7s linear infinite;
+}
+
+@keyframes ny-text-glint {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+/* ---------- Hero Atmospheric Winter & Champagne Overlay ---------- */
+.ny-hero-stage {
+  position: relative;
+}
+
+.ny-hero-aurora {
+  background:
+    radial-gradient(ellipse 48% 52% at 14% 0%, rgba(186, 218, 255, 0.12), transparent 70%),
+    radial-gradient(ellipse 42% 48% at 88% 4%, rgba(250, 194, 90, 0.17), transparent 70%),
+    radial-gradient(ellipse 70% 42% at 50% 100%, rgba(206, 135, 69, 0.14), transparent 72%),
+    linear-gradient(180deg, rgba(6, 10, 20, 0.38) 0%, rgba(6, 10, 20, 0.08) 48%, rgba(4, 4, 6, 0.52) 100%);
+}
+
+.ny-hero-star {
+  animation: ny-twinkle var(--ny-dur, 4s) ease-in-out var(--ny-delay, 0s) infinite;
+  will-change: opacity, transform;
+}
+
+@keyframes ny-twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+.ny-frost-vignette {
+  box-shadow: inset 0 1px 0 rgba(235, 246, 255, 0.18), inset 0 28px 60px -30px rgba(210, 232, 255, 0.16);
+}
+
+.ny-snow-crest {
+  filter: drop-shadow(0 -3px 10px rgba(230, 242, 255, 0.22));
+}
+
+/* ---------- Floating Festive Control Pill ---------- */
+.ny-snow-toggle {
+  background: rgba(10, 12, 18, 0.78);
+  border: 1px solid rgba(250, 194, 90, 0.32);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 200ms ease, background-color 200ms ease, transform 200ms ease;
+}
+
+.ny-snow-toggle:hover {
+  border-color: rgba(250, 194, 90, 0.65);
+  background: rgba(16, 20, 30, 0.88);
+  transform: translateY(-1px);
+}
+
+/* Compact floating dock used on standalone landing pages (never fights fixed top-0 headers) */
+.ny-floating-capsule {
+  background:
+    radial-gradient(ellipse 100% 180% at 0% 50%, rgba(250, 194, 90, 0.14), transparent 65%),
+    rgba(9, 11, 17, 0.82);
+  border: 1px solid rgba(250, 194, 90, 0.34);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.ny-floating-capsule:hover {
+  border-color: rgba(250, 194, 90, 0.62);
+}
+
+.ny-snow-toggle:focus-visible,
+.ny-year-pill:focus-visible,
+.ny-dismiss-btn:focus-visible,
+.ny-capsule-btn:focus-visible {
+  outline: 2px solid #fac25a;
+  outline-offset: 2px;
+}
+
+.ny-spin-slow {
+  animation: ny-spin 14s linear infinite;
+}
+
+@keyframes ny-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Respect Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ny-greeting-bar::after,
+  .ny-gold-text,
+  .ny-hero-star,
+  .ny-spin-slow {
+    animation: none !important;
+  }
+
+  .ny-year-pill,
+  .ny-snow-toggle {
+    transition: none !important;
+  }
+}

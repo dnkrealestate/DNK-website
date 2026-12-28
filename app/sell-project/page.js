@@ -3,6 +3,8 @@ import SellProject from './components/SellProject'
 import TalkSection from '../components/talkSection/TalkSection'
 import SubBanner from '../components/subBanners/SubBanner'
 import { getAd } from '@/services/projectServices';
+import NewYearTheme from '../components/newYear/NewYearTheme';
+import NewYearHeroOverlay from '../components/newYear/NewYearHeroOverlay';
 
 const keywords = [
     "Sell Villa in Dubai",
@@ -113,14 +115,18 @@ export default async function page() {
     } catch (error) {
     console.error("Error fetching data:", error)}
   return (
-      <>
+      <div className="ny-home-root relative">
           <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdSchema) }}
           />
-          <SubBanner ad={adData}/>
+          <NewYearTheme />
+          <div className="ny-hero-stage relative overflow-hidden">
+              <SubBanner ad={adData}/>
+              <NewYearHeroOverlay />
+          </div>
           <SellProject />
           <TalkSection />
-      </>
+      </div>
   )
 }
