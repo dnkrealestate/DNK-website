@@ -24,7 +24,8 @@ const jsonLdSchema = {
   "@type": "Organization",
   name: "DNK Real Estate",
   url: "https://www.dnkre.com",
-  logo: "https://www.dnkre.com/logo.webp",
+  logo: "https://www.dnkre.com/web-app-manifest-512x512.png",
+  image: coverImageUrl,
   sameAs: [
     "https://www.instagram.com/dnk_re/",
     "https://www.facebook.com/dnkrealestate1/",
@@ -40,8 +41,8 @@ const jsonLdSchema = {
   address: {
     "@type": "PostalAddress",
     addressCountry: "AE",
-    streetAddress: "Suite No: 603, Sama Building, Al Barsha 1 - Al Barsha, Dubai, United Arab Emirates",
-    addressLocality: "Al Barsha",
+    streetAddress: "Suite No: 603, Sama Building, Al Barsha 1",
+    addressLocality: "Dubai",
     addressRegion: "Dubai",
     postalCode: "26048",
   },

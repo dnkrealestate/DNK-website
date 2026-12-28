@@ -160,13 +160,27 @@ export async function generateMetadata({ params }) {
 // JSON-LD builders — rendered as real <script> tags directly in the page
 // component's JSX (see ProjectDetail below), since Next's Metadata API has
 // no built-in "jsonLd" field; a custom one silently renders nothing.
+// Shared DNK office details for structured data (kept in sync with app/layout.js).
+const DNK_LOGO = "https://www.dnkre.com/web-app-manifest-512x512.png";
+const DNK_OFFICE_IMAGE =
+  "https://lh3.googleusercontent.com/p/AF1QipMGg3wpa6l31rxUQyV7-wHeGDKZ0GKjyPsso52e=s1360-w1360-h1020";
+const DNK_ADDRESS = {
+  "@type": "PostalAddress",
+  streetAddress: "Suite No: 603, Sama Building, Al Barsha 1",
+  addressLocality: "Dubai",
+  addressRegion: "Dubai",
+  postalCode: "26048",
+  addressCountry: "AE",
+};
+
 function buildOrganizationSchema() {
   return {
-    "@context": "http://schema.org",
+    "@context": "https://schema.org",
     "@type": "Organization",
     name: "DNK Real Estate",
-    logo: "https://www.dnkre.com/favicon.ico",
-    url: "https://dnkre.com",
+    logo: DNK_LOGO,
+    image: DNK_OFFICE_IMAGE,
+    url: "https://www.dnkre.com",
     sameAs: [
       "https://www.instagram.com/dnk_re/",
       "https://www.facebook.com/dnkrealestate1/",
@@ -175,7 +189,7 @@ function buildOrganizationSchema() {
     ],
     telephone: "+971555769195",
     email: "info@dnkre.com",
-    address: "Suite No: 603, Sama Building, Al Barsha 1 - Al Barsha, Dubai, United Arab Emirates",
+    address: DNK_ADDRESS,
   };
 }
 
@@ -223,13 +237,8 @@ function buildItemPageSchema({ title, about, keywordsStr, canonicalUrl, thumbnai
       url: canonicalUrl,
       image: thumbnailUrl,
 
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: "4.6",
-        bestRating: "5",
-        ratingCount: "245",
-        reviewCount: "245",
-      },
+      // No aggregateRating: there are no on-page reviews of this project, and
+      // Google treats copied or self-serving ratings as spammy structured data.
 
       offers: [
         {
@@ -247,10 +256,12 @@ function buildItemPageSchema({ title, about, keywordsStr, canonicalUrl, thumbnai
           offeredBy: {
             "@type": "Organization",
             name: "DNK Real Estate",
-            address: "Suite No: 603, Sama Building, Al Barsha 1 - Al Barsha, Dubai, United Arab Emirates",
+            url: "https://www.dnkre.com",
+            logo: DNK_LOGO,
+            address: DNK_ADDRESS,
             telephone: "+971555769195",
             email: "info@dnkre.com",
-            image: thumbnailUrl,
+            image: DNK_OFFICE_IMAGE,
             sponsor: {
               "@type": "Organization",
               url: canonicalUrl,
