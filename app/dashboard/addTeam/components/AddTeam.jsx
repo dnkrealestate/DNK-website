@@ -1,13 +1,18 @@
 "use client";
 
 import React, { Suspense, useEffect, useState } from "react";
-import Image from "next/image";
 import Swal from "sweetalert2";
+import { MdSave, MdClear } from "react-icons/md";
 import TeamViewList from "./TeamViewList";
 import userProfile from "@/public/assets/icons/userprofile.webp";
 import userProfileCover from "@/public/assets/icons/userprofilecover.webp";
 import { userTeamServices } from "@/services/teamServices";
 import { WWURL } from "@/url/axios";
+import PageHeader from "../../components/ui/PageHeader";
+import Card from "../../components/ui/Card";
+import Button from "../../components/ui/Button";
+import ImageDropzone from "../../components/ui/ImageDropzone";
+import { Input, Select, Textarea } from "../../components/ui/Field";
 
 export default function AddTeam({ mode = "create", user_id = null }) {
   const initialState = {
@@ -28,12 +33,9 @@ export default function AddTeam({ mode = "create", user_id = null }) {
   };
 
   const [createTeam, setCreateTeam] = useState(initialState);
-  const [imageUrl, setImageUrl] = useState({
-    image: null,
-    sliderimg: null,
-  });
+  const [imageUrl, setImageUrl] = useState({ image: null, sliderimg: null });
   const [submit, setSubmit] = useState(false);
-  const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const { postTeamList, putTeamList, getTeamListR } = userTeamServices();
 
@@ -59,29 +61,37 @@ export default function AddTeam({ mode = "create", user_id = null }) {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setCreateTeam((prev) => ({ ...prev, [name]: value || null }));
+    setCreateTeam((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleFileInput = (e) => {
     const { name } = e.target;
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
+    if (!file) return;
     setCreateTeam((prev) => ({ ...prev, [name]: file }));
     setImageUrl((prev) => ({
       ...prev,
-      [name]: file ? window.URL.createObjectURL(file) : prev[name],
+      [name]: window.URL.createObjectURL(file),
     }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!createTeam.name?.trim()) {
+      Swal.fire("Missing name", "Please enter the team member's full name.", "warning");
+      return;
+    }
+
+    setSaving(true);
     try {
       const formdata = new FormData();
       for (const [key, value] of Object.entries(createTeam)) {
-        if (value instanceof File || typeof value === "string") {
+        if (value instanceof File) {
           formdata.append(key, value);
-        } else {
-          Swal.fire("Failed", "Please upload all images!", "error");
-          return;
+        } else if (typeof value === "string") {
+          formdata.append(key, value);
+        } else if (typeof value === "number") {
+          formdata.append(key, String(value));
         }
       }
 
@@ -94,16 +104,25 @@ export default function AddTeam({ mode = "create", user_id = null }) {
       }
 
       if (response.success) {
-        Swal.fire("Success", "Successfully added/updated", "success");
+        Swal.fire({
+          toast: true,
+          position: "top-end",
+          icon: "success",
+          title: createTeam.id ? "Member updated" : "Member added",
+          showConfirmButton: false,
+          timer: 2500,
+        });
+        const wasEditId = createTeam.id;
         handleReset();
-        setMessage("Please refresh the page");
-        setSubmit(!submit);
-        if (createTeam.id) fetchTeamDetails(createTeam.id);
+        setSubmit((s) => !s);
+        if (wasEditId && mode === "update") fetchTeamDetails(wasEditId);
       } else {
-        Swal.fire("Failed", "Failed to add/update project", "error");
+        Swal.fire("Failed", response.message || "Failed to save team member.", "error");
       }
     } catch (err) {
-      Swal.fire("Error", "Something went wrong", "error");
+      Swal.fire("Error", err?.response?.data?.message || "Something went wrong.", "error");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -112,129 +131,144 @@ export default function AddTeam({ mode = "create", user_id = null }) {
     setImageUrl({ image: null, sliderimg: null });
   };
 
+  const profileSrc =
+    imageUrl.image || (typeof createTeam.image === "string" && createTeam.image ? WWURL + createTeam.image : userProfile);
+  const sliderSrc =
+    imageUrl.sliderimg || (typeof createTeam.sliderimg === "string" && createTeam.sliderimg ? WWURL + createTeam.sliderimg : userProfileCover);
+
   return (
-    <div className="text-[#000]">
-      <h1 className="text-[#000] font-semibold">Add Team</h1>
-      <form onSubmit={handleSubmit} encType="multipart/form-data">
-        <div className="flex gap-3 ">
-          <div>
-            <label htmlFor="image">
-              <Image
-                src={
-                  imageUrl.image
-                    ? imageUrl.image
-                    : createTeam.image
-                    ? WWURL + createTeam.image
-                    : userProfile
-                }
-                alt="user"
-                width={230}
-                height={330}
-              />
-            </label>
-            <input
-              type="file"
-              name="image"
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="People / Team Management"
+        title={createTeam.id ? "Edit Team Member" : "Add Team Member"}
+        description="Create or edit team advisor profiles, ordering, and bios."
+      />
+
+      <Card className="p-6">
+        <form onSubmit={handleSubmit} encType="multipart/form-data" className="space-y-6">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:max-w-lg">
+            <ImageDropzone
               id="image"
+              name="image"
+              label="Portrait Photo"
+              src={profileSrc}
+              alt="Member portrait"
               onChange={handleFileInput}
-              hidden
+              aspectClass="h-64 w-full"
+              hint="Click to upload profile photo"
             />
-          </div>
-          <div>
-            <label htmlFor="sliderimg">
-              <Image
-                src={
-                  imageUrl.sliderimg
-                    ? imageUrl.sliderimg
-                    : createTeam.sliderimg
-                    ? WWURL + createTeam.sliderimg
-                    : userProfileCover
-                }
-                alt="slider"
-                width={230}
-                height={330}
-              />
-            </label>
-            <input
-              type="file"
-              name="sliderimg"
+            <ImageDropzone
               id="sliderimg"
+              name="sliderimg"
+              label="Cover / Slider Photo"
+              src={sliderSrc}
+              alt="Member slider photo"
               onChange={handleFileInput}
-              hidden
+              aspectClass="h-64 w-full"
+              hint="Click to upload slider photo"
             />
           </div>
-        </div>
 
-        {/* Input Fields */}
-        {[
-          { label: "Order Number", name: "ordernumber" },
-          { label: "Full Name", name: "name" },
-          { label: "Position", name: "position" },
-          { label: "Year of experience", name: "experience" },
-          { label: "Specialization", name: "specialization" },
-          { label: "Language", name: "language" },
-          { label: "Email", name: "email" },
-          { label: "Number", name: "phone" },
-        ].map(({ label, name }) => (
-          <div key={name}>
-            <label>{label}</label>
-            <input
-              type="text"
-              name={name}
-              value={createTeam[name] || ""}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Input
+              label="Order Number"
+              name="ordernumber"
+              value={createTeam.ordernumber ?? ""}
               onChange={handleChange}
-              placeholder={label}
-              className="w-full border border-[#040406] p-[10px] rounded mb-[25px]"
+              placeholder="e.g. 1"
             />
-          </div>
-        ))}
-
-        <label>Department</label>
-        <select
-          name="department"
-          value={createTeam.department || ""}
-          onChange={handleChange}
-          className="w-full border border-[#040406] p-[10px] rounded mb-[25px]"
-        >
-          <option value="">Select</option>
-          <option value="management">Management</option>
-          <option value="hr">HR Department</option>
-          <option value="marketing">Marketing Department</option>
-          <option value="Sales">Sales Department</option>
-        </select>
-
-        {["aboutpara1", "aboutpara2", "aboutpara3"].map((para, index) => (
-          <div key={para}>
-            <label>About paragraph {index + 1}</label>
-            <textarea
-              name={para}
-              value={createTeam[para] || ""}
+            <Input
+              label="Full Name"
+              name="name"
+              required
+              value={createTeam.name || ""}
               onChange={handleChange}
-              rows="5"
-              className="w-full border border-[#040406] p-[10px] rounded mb-[25px]"
-              placeholder={`Paragraph ${index + 1}`}
+              placeholder="Full name"
             />
+            <Input
+              label="Position"
+              name="position"
+              value={createTeam.position || ""}
+              onChange={handleChange}
+              placeholder="e.g. Senior Property Advisor"
+            />
+            <Input
+              label="Years of Experience"
+              name="experience"
+              value={createTeam.experience || ""}
+              onChange={handleChange}
+              placeholder="e.g. 7 years"
+            />
+            <Input
+              label="Specialization"
+              name="specialization"
+              value={createTeam.specialization || ""}
+              onChange={handleChange}
+              placeholder="e.g. Off-Plan Luxury"
+            />
+            <Input
+              label="Languages"
+              name="language"
+              value={createTeam.language || ""}
+              onChange={handleChange}
+              placeholder="e.g. English, Arabic"
+            />
+            <Input
+              label="Email"
+              name="email"
+              type="email"
+              value={createTeam.email || ""}
+              onChange={handleChange}
+              placeholder="name@dnkre.com"
+            />
+            <Input
+              label="Phone Number"
+              name="phone"
+              value={createTeam.phone || ""}
+              onChange={handleChange}
+              placeholder="+971 50 000 0000"
+            />
+            <Select
+              label="Department"
+              name="department"
+              value={createTeam.department || ""}
+              onChange={handleChange}
+            >
+              <option value="">Select department</option>
+              <option value="management">Management</option>
+              <option value="hr">HR Department</option>
+              <option value="marketing">Marketing Department</option>
+              <option value="Sales">Sales Department</option>
+            </Select>
           </div>
-        ))}
 
-        <div className="mb-3 flex gap-4 justify-end">
-          <button
-            type="button"
-            onClick={handleReset}
-            className="bg-[#00A3FF] hover:bg-[#6A9F43] px-[2.5rem] py-[0.4rem] rounded-md text-white"
-          >
-            Clear
-          </button>
-          <button
-            type="submit"
-            className="bg-[#00A3FF] hover:bg-[#6A9F43] px-[2.5rem] py-[0.4rem] rounded-md text-white"
-          >
-            {createTeam.id ? "Update" : "Submit"}
-          </button>
-          {message && <p>{message}</p>}
-        </div>
-      </form>
-      <Suspense fallback={<div>Loading...</div>}>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {["aboutpara1", "aboutpara2", "aboutpara3"].map((para, index) => (
+              <Textarea
+                key={para}
+                label={`About Paragraph ${index + 1}`}
+                name={para}
+                rows={4}
+                value={createTeam[para] || ""}
+                onChange={handleChange}
+                placeholder={`Bio paragraph ${index + 1}`}
+              />
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-5">
+            <Button type="button" variant="secondary" onClick={handleReset}>
+              <MdClear className="text-base" /> Clear
+            </Button>
+            <Button type="submit" variant="accent" loading={saving}>
+              <MdSave className="text-base" />
+              {createTeam.id ? "Update Member" : "Save Member"}
+            </Button>
+          </div>
+        </form>
+      </Card>
+
+      <Suspense fallback={null}>
         <TeamViewList {...{ createTeam, setCreateTeam, submit }} />
       </Suspense>
     </div>

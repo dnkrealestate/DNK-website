@@ -7,7 +7,7 @@ import { MdLocationPin } from "react-icons/md";
 
 export default function ProjectSide({ projects }) {
   const generateSlug = (name) =>
-    name ? name.replace(/\s+/g, "-").toLowerCase() : "";
+    name ? String(name).trim().replace(/\s+/g, "-").toLowerCase() : "";
 
   return (
     <>

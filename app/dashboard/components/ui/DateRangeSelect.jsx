@@ -10,15 +10,16 @@ export const DATE_RANGES = [
 
 export default function DateRangeSelect({ value, onChange }) {
   return (
-    <div className="inline-flex flex-wrap gap-1 rounded-lg bg-[#E9ECF1] p-1">
+    <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl border border-slate-200/80 bg-slate-100/90 p-1">
       {DATE_RANGES.map((range) => (
         <button
           key={range.value}
+          type="button"
           onClick={() => onChange(range.value)}
-          className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-150 ${
             value === range.value
-              ? "bg-white text-[#0F2C45] shadow-sm"
-              : "text-[#5B6472] hover:text-[#0F2C45]"
+              ? "bg-white text-[#0F2C45] shadow-sm ring-1 ring-slate-200/60"
+              : "text-slate-500 hover:text-slate-800"
           }`}
         >
           {range.label}

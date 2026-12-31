@@ -1,15 +1,19 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { MdDelete, MdModeEditOutline, MdPersonAdd } from "react-icons/md";
 import Swal from "sweetalert2";
 import { userRoadshowServices } from "@/services/roadshowService";
 import Card from "@/app/dashboard/components/ui/Card";
+import EmptyState from "@/app/dashboard/components/ui/EmptyState";
+import { SearchInput } from "@/app/dashboard/components/ui/Field";
+import { TableSkeletonRows } from "@/app/dashboard/components/ui/Skeleton";
 
 const SourceRMList = (props) => {
   const { setAddSourceRM, submit } = props;
   const [sourceRMList, setSourceRMList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
   const { getSourceRM, deleteSourceRM } = userRoadshowServices();
 
   useEffect(() => {
@@ -17,6 +21,7 @@ const SourceRMList = (props) => {
   }, [submit]);
 
   const getSourceRMData = async () => {
+    setLoading(true);
     try {
       const response = await getSourceRM();
       if (response.success) {
@@ -41,14 +46,14 @@ const SourceRMList = (props) => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id, name) => {
     const result = await Swal.fire({
-      title: "Delete this source RM?",
-      text: "This cannot be undone.",
+      title: "Delete source RM?",
+      text: `${name || "This RM"} will be permanently removed.`,
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      confirmButtonText: "Yes, delete it",
+      confirmButtonColor: "#e11d48",
+      confirmButtonText: "Yes, delete",
     });
     if (!result.isConfirmed) return;
 
@@ -56,7 +61,14 @@ const SourceRMList = (props) => {
       const response = await deleteSourceRM(id);
       if (response.success) {
         setSourceRMList((prevList) => prevList.filter((item) => item._id !== id));
-        Swal.fire("Deleted", "The source RM has been removed.", "success");
+        Swal.fire({
+          toast: true,
+          position: "top-end",
+          icon: "success",
+          title: "Source RM removed",
+          showConfirmButton: false,
+          timer: 2200,
+        });
       } else {
         Swal.fire("Failed", "Failed to delete.", "error");
       }
@@ -66,62 +78,87 @@ const SourceRMList = (props) => {
     }
   };
 
-  const th = "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[#8791A1]";
-  const td = "px-4 py-3 text-sm text-[#33394B]";
+  const filtered = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    if (!q) return sourceRMList;
+    return sourceRMList.filter(
+      (r) =>
+        (r.name || "").toLowerCase().includes(q) ||
+        (r.email || "").toLowerCase().includes(q)
+    );
+  }, [sourceRMList, searchTerm]);
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex items-center justify-between border-b border-[#E5E8EE] px-5 py-4">
-        <h3 className="text-sm font-semibold text-[#1A2233]">All Source RMs</h3>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <h3 className="text-sm font-semibold text-slate-900">
+          All Source RMs{" "}
+          <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+            {filtered.length}
+          </span>
+        </h3>
+        <SearchInput
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          placeholder="Search name or email..."
+        />
       </div>
 
-      {loading ? (
-        <div className="py-14 text-center text-sm text-[#8791A1]">Loading...</div>
-      ) : sourceRMList.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 py-14 text-center">
-          <MdPersonAdd className="text-3xl text-[#C4CAD4]" />
-          <p className="text-sm text-[#8791A1]">No source RM created yet.</p>
-        </div>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[500px] border-collapse">
-            <thead className="bg-[#F8F9FB]">
+      <div className="dnk-admin-scroll overflow-x-auto">
+        <table className="w-full min-w-[520px] text-left text-sm">
+          <thead>
+            <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-5 py-3">Name</th>
+              <th className="px-5 py-3">Email</th>
+              <th className="px-5 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {loading ? (
+              <TableSkeletonRows cols={3} rows={4} />
+            ) : filtered.length === 0 ? (
               <tr>
-                <th className={th}>Name</th>
-                <th className={th}>Email</th>
-                <th className={`${th} text-center`}>Edit</th>
-                <th className={`${th} text-center`}>Delete</th>
+                <td colSpan={3}>
+                  <EmptyState
+                    icon={MdPersonAdd}
+                    title="No source RMs found"
+                    description="Add relationship managers using the form above."
+                  />
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EEF0F4]">
-              {sourceRMList.map((data) => (
-                <tr key={data._id} className="hover:bg-[#F8F9FB]">
-                  <td className={`${td} font-medium text-[#1A2233]`}>{data.name}</td>
-                  <td className={td}>{data.email}</td>
-                  <td className="text-center">
-                    <button
-                      onClick={() => handleEdit(data)}
-                      className="text-lg text-[#0F2C45]/70 hover:text-[#0F2C45]"
-                      title="Edit"
-                    >
-                      <MdModeEditOutline />
-                    </button>
+            ) : (
+              filtered.map((data) => (
+                <tr key={data._id} className="transition-colors hover:bg-slate-50/80">
+                  <td className="px-5 py-3.5 font-semibold text-slate-900">
+                    {data.name}
                   </td>
-                  <td className="text-center">
-                    <button
-                      onClick={() => handleDelete(data._id)}
-                      className="text-lg text-red-400 hover:text-red-600"
-                      title="Delete"
-                    >
-                      <MdDelete />
-                    </button>
+                  <td className="px-5 py-3.5 text-xs text-slate-600">{data.email}</td>
+                  <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleEdit(data)}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                        title="Edit RM"
+                      >
+                        <MdModeEditOutline className="text-base" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(data._id, data.name)}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                        title="Delete RM"
+                      >
+                        <MdDelete className="text-base" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </Card>
   );
 };

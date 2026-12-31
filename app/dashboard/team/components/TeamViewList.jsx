@@ -1,35 +1,36 @@
 "use client";
-import React, { useEffect, useState } from "react";
+
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MdDelete, MdModeEditOutline } from "react-icons/md";
-import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
-import ReactPaginate from "react-paginate";
+import { MdDelete, MdModeEditOutline, MdGroups, MdPersonAdd } from "react-icons/md";
+import Swal from "sweetalert2";
 import { userTeamServices } from "../../../../services/teamServices";
+import PageHeader from "../../components/ui/PageHeader";
+import Card from "../../components/ui/Card";
+import Badge from "../../components/ui/Badge";
+import Button from "../../components/ui/Button";
+import EmptyState from "../../components/ui/EmptyState";
+import Pagination from "../../components/ui/Pagination";
+import { SearchInput } from "../../components/ui/Field";
+import { TableSkeletonRows } from "../../components/ui/Skeleton";
 
 export default function TeamViewList({ setCreateTeam, submit, params }) {
   const pathname = usePathname();
+  const isManagePage = pathname === "/dashboard/addTeam";
   const [teamList, setTeamList] = useState([]);
-  const [searchedList, setSearchedList] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(0);
-  const [itemsPerPage] = useState(20);
+  const itemsPerPage = 20;
   const { getTeamListR, deleteTeamList } = userTeamServices();
 
   useEffect(() => {
     getData();
   }, [submit]);
 
-  useEffect(() => {
-    let tempList = teamList;
-    if (params) {
-      tempList = teamList
-        .filter((data) => data.status === params)
-        .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
-    }
-    setSearchedList(tempList);
-  }, [params, teamList]);
-
   const getData = async () => {
+    setLoading(true);
     try {
       const response = await getTeamListR();
       if (response.success) {
@@ -40,11 +41,13 @@ export default function TeamViewList({ setCreateTeam, submit, params }) {
       }
     } catch (err) {
       console.error("Failed to fetch team list:", err);
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleEdit = (data) => {
-    setCreateTeam({
+    setCreateTeam?.({
       id: data._id,
       image: data.image,
       sliderimg: data.sliderimg,
@@ -60,117 +63,180 @@ export default function TeamViewList({ setCreateTeam, submit, params }) {
       aboutpara2: data.aboutpara2,
       aboutpara3: data.aboutpara3,
     });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id, name) => {
+    const result = await Swal.fire({
+      title: "Remove team member?",
+      text: `${name || "This member"} will be permanently deleted.`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#e11d48",
+      confirmButtonText: "Yes, remove",
+    });
+    if (!result.isConfirmed) return;
+
     try {
       const response = await deleteTeamList(id);
       if (response.success) {
         setTeamList((prevList) => prevList.filter((item) => item._id !== id));
+        Swal.fire({
+          toast: true,
+          position: "top-end",
+          icon: "success",
+          title: "Team member removed",
+          showConfirmButton: false,
+          timer: 2200,
+        });
       } else {
-        console.error("Failed to delete team member");
+        Swal.fire("Failed", "Could not delete team member.", "error");
       }
     } catch (err) {
       console.error("Error deleting team member:", err);
+      Swal.fire("Error", "Something went wrong.", "error");
     }
   };
 
-  const handlePageClick = ({ selected }) => {
-    setCurrentPage(selected);
-  };
+  const filtered = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return teamList
+      .filter((data) => (!params ? true : data.status === params))
+      .filter(
+        (data) =>
+          !q ||
+          (data.name || "").toLowerCase().includes(q) ||
+          (data.position || "").toLowerCase().includes(q) ||
+          (data.department || "").toLowerCase().includes(q)
+      );
+  }, [teamList, params, searchTerm]);
 
   const offset = currentPage * itemsPerPage;
-  const currentItems = searchedList
-    .filter((data) =>
-      data.name.toLowerCase().includes(searchTerm.toLowerCase())
-    )
-    .slice(offset, offset + itemsPerPage);
-
-  const pageCount = Math.ceil(searchedList.length / itemsPerPage);
+  const currentItems = filtered.slice(offset, offset + itemsPerPage);
+  const pageCount = Math.ceil(filtered.length / itemsPerPage);
 
   return (
-    <div className="w-full">
-      {/* Search Bar */}
-      <div className="pt-6">
-        <input
-          type="text"
-          placeholder="Search by name"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="border px-3 py-2 rounded w-full md:w-1/3 text-[#000] border-[#000]"
+    <div className="space-y-5">
+      {!isManagePage && (
+        <PageHeader
+          eyebrow="People / Directory"
+          title="All Team"
+          description="View all DNK Real Estate advisors, leadership, and staff members."
+          badge={!loading && <Badge tone="default">{teamList.length} members</Badge>}
+          actions={
+            <Link href="/dashboard/addTeam">
+              <Button variant="accent">
+                <MdPersonAdd className="text-base" /> Manage Team
+              </Button>
+            </Link>
+          }
         />
-      </div>
+      )}
 
-      {/* Table */}
-      <table className="w-full border overflow-auto my-4 text-[#000]">
-        <thead>
-          <tr className="text-left">
-            <th className="p-2">Name</th>
-            <th className="p-2">Position</th>
-            <th className="p-2">Department</th>
-            <th className="p-2">Specialization</th>
-            <th className="p-2">Phone</th>
-            {pathname === "/dashboard/addTeam" && <th className="p-2">Edit</th>}
-            {pathname === "/dashboard/addTeam" && (
-              <th className="p-2">Delete</th>
-            )}
-          </tr>
-        </thead>
-        <tbody>
-          {currentItems.length > 0 ? (
-            currentItems.map((data) => (
-              <tr key={data._id}>
-                <td className="p-2">{data.name}</td>
-                <td className="p-2">{data.position}</td>
-                <td className="p-2">{data.department}</td>
-                <td className="p-2">{data.specialization}</td>
-                <td className="p-2">{data.phone}</td>
-                {pathname === "/dashboard/addTeam" && (
-                  <td className="text-center">
-                    <MdModeEditOutline
-                      onClick={() => handleEdit(data)}
-                      className="text-[1.2rem] m-auto cursor-pointer text-blue-600"
-                    />
-                  </td>
-                )}
-                {pathname === "/dashboard/addTeam" && (
-                  <td className="text-center">
-                    <MdDelete
-                      onClick={() => handleDelete(data._id)}
-                      className="text-[1.2rem] m-auto cursor-pointer text-red-600"
-                    />
-                  </td>
-                )}
+      <Card className="overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Team Directory{" "}
+            <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+              {filtered.length}
+            </span>
+          </h3>
+          <SearchInput
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setCurrentPage(0);
+            }}
+            placeholder="Search name, role, department..."
+          />
+        </div>
+
+        <div className="dnk-admin-scroll overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                <th className="px-5 py-3">Name</th>
+                <th className="px-5 py-3">Position</th>
+                <th className="px-5 py-3">Department</th>
+                <th className="px-5 py-3">Specialization</th>
+                <th className="px-5 py-3">Phone</th>
+                {isManagePage && <th className="px-5 py-3 text-right">Actions</th>}
               </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan="7" className="text-center p-4">
-                No team member found
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {loading ? (
+                <TableSkeletonRows cols={isManagePage ? 6 : 5} rows={6} />
+              ) : currentItems.length > 0 ? (
+                currentItems.map((data) => (
+                  <tr key={data._id} className="transition-colors hover:bg-slate-50/80">
+                    <td className="whitespace-nowrap px-5 py-3.5 font-semibold text-slate-900">
+                      {data.name}
+                    </td>
+                    <td className="px-5 py-3.5 text-xs text-slate-600">
+                      {data.position || "—"}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      {data.department ? (
+                        <Badge tone="info">{data.department}</Badge>
+                      ) : (
+                        <span className="text-xs text-slate-400">—</span>
+                      )}
+                    </td>
+                    <td className="px-5 py-3.5 text-xs text-slate-600">
+                      {data.specialization || "—"}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3.5 text-xs tabular-nums text-slate-600">
+                      {data.phone || "—"}
+                    </td>
+                    {isManagePage && (
+                      <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleEdit(data)}
+                            title="Edit"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                          >
+                            <MdModeEditOutline className="text-base" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(data._id, data.name)}
+                            title="Delete"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                          >
+                            <MdDelete className="text-base" />
+                          </button>
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={isManagePage ? 6 : 5}>
+                    <EmptyState
+                      icon={MdGroups}
+                      title="No team members found"
+                      description={
+                        searchTerm
+                          ? `No results match "${searchTerm}".`
+                          : "Add your first team member to populate the directory."
+                      }
+                    />
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
 
-      {/* Pagination */}
-      <div className="flex justify-center mt-5 pagination-block">
-        <ReactPaginate
-          className="flex gap-2 text-[#000]"
-          previousLabel={<IoIosArrowBack className="text-[1.5rem]" />}
-          nextLabel={<IoIosArrowForward className="text-[1.5rem]" />}
-          breakLabel={"..."}
-          pageCount={pageCount}
-          marginPagesDisplayed={2}
-          pageRangeDisplayed={3}
-          onPageChange={handlePageClick}
-          containerClassName={"pagination"}
-          activeClassName={"font-bold text-blue-600"}
-          previousClassName={"px-2"}
-          nextClassName={"px-2"}
-          disabledClassName={"text-gray-400"}
-        />
-      </div>
+      <Pagination
+        pageCount={pageCount}
+        forcePage={currentPage}
+        onPageChange={({ selected }) => setCurrentPage(selected)}
+      />
     </div>
   );
 }

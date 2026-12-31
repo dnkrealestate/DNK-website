@@ -35,7 +35,7 @@ function escapeHtml(text) {
 // HTML, and HTML collapses bare newlines into spaces — so without this, an
 // old paragraph's lines merge into one blob and "bullet list" wraps all of
 // it as a single bullet instead of one bullet per line.
-function plainTextToHtml(text) {
+export function plainTextToHtml(text) {
   if (!text) return "";
   if (/<[a-z][\s\S]*>/i.test(text)) return text;
   return text
@@ -115,7 +115,9 @@ function ToolbarButton({ active, onClick, title, children }) {
   );
 }
 
-export default function RichTextEditor({ value, onChange, placeholder }) {
+export default function RichTextEditor({ value, onChange, placeholder, size = "default" }) {
+  // "large" gives one big editor for long-form copy (e.g. a project's About).
+  const heightCls = size === "large" ? "min-h-[360px]" : "min-h-[120px]";
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -140,7 +142,7 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
     editorProps: {
       attributes: {
         class:
-          "min-h-[120px] rounded-b-lg bg-white px-3.5 py-2.5 text-sm text-[#1A2233] focus:outline-none rich-content",
+          `${heightCls} rounded-b-lg bg-white px-3.5 py-2.5 text-sm text-[#1A2233] focus:outline-none rich-content`,
       },
     },
   });

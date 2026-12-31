@@ -258,68 +258,88 @@ const RegisterList = () => {
     XLSX.writeFile(workbook, "register_list.xlsx");
   };
 
-  const th = "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[#8791A1] whitespace-nowrap";
-  const td = "px-4 py-3 text-sm text-[#33394B] whitespace-nowrap";
+  const th = "px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500 whitespace-nowrap";
+  const td = "px-4 py-3.5 text-xs text-slate-700 whitespace-nowrap";
 
   return (
-    <div>
+    <div className="space-y-5">
       <button
+        type="button"
         onClick={() => router.push("/roadshow")}
-        className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-[#4B5566] hover:text-[#0F2C45]"
+        className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 transition-colors hover:bg-slate-200/60 hover:text-slate-900"
       >
-        <MdArrowBack /> Back to events
+        <MdArrowBack className="text-sm" /> Back to events
       </button>
 
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-[#1A2233]">
-            {registerList[0]?.eventName || "Registrations"}
-          </h1>
-          <p className="mt-1 text-sm text-[#7A8494]">
-            {searchedList.length} registration{searchedList.length === 1 ? "" : "s"}
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-teal-700">
+            Events / Attendance
+          </p>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              {registerList[0]?.eventName || "Registrations"}
+            </h1>
+            <Badge tone="live" dot>
+              {searchedList.length} {searchedList.length === 1 ? "attendee" : "attendees"}
+            </Badge>
+          </div>
+          <p className="mt-1 text-xs text-slate-500">
+            Auto-refreshing every 30s when search is empty
           </p>
         </div>
+
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={generatePDF}
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-600 hover:bg-red-100"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100"
             title="Export PDF"
           >
-            <FaFilePdf />
+            <FaFilePdf className="text-sm" /> PDF
           </button>
           <button
+            type="button"
             onClick={exportToExcel}
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
             title="Export Excel"
           >
-            <PiMicrosoftExcelLogoFill />
+            <PiMicrosoftExcelLogoFill className="text-sm" /> Excel
           </button>
         </div>
       </div>
 
-      <Card className="mb-4 flex items-center gap-2 px-3.5 py-2.5 sm:max-w-xs">
-        <IoSearch className="shrink-0 text-[#8791A1]" />
-        <input
-          type="text"
-          placeholder="Search by client name, phone, or Sourced RM..."
-          className="w-full bg-transparent text-sm text-[#1A2233] outline-none placeholder:text-[#9AA4B2]"
-          value={searchQuery}
-          onChange={handleSearchChange}
-        />
-      </Card>
-
       <Card className="overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Attendee List
+          </h3>
+          <div className="flex w-full max-w-xs items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm focus-within:border-teal-600 focus-within:ring-4 focus-within:ring-teal-500/10">
+            <IoSearch className="shrink-0 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search client, phone, or RM..."
+              className="w-full bg-transparent text-xs text-slate-900 outline-none placeholder:text-slate-400"
+              value={searchQuery}
+              onChange={handleSearchChange}
+            />
+          </div>
+        </div>
+
         {loading ? (
-          <div className="py-14 text-center text-sm text-[#8791A1]">Loading registrations...</div>
+          <div className="py-16 text-center text-sm text-slate-400">Loading registrations...</div>
         ) : searchedList.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-14 text-center">
-            <MdHowToReg className="text-3xl text-[#C4CAD4]" />
-            <p className="text-sm text-[#8791A1]">No registrations found.</p>
+          <div className="flex flex-col items-center gap-2 py-16 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+              <MdHowToReg className="text-2xl" />
+            </div>
+            <p className="text-sm font-semibold text-slate-800">No registrations found</p>
+            <p className="text-xs text-slate-500">Try clearing your search filter.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1200px] border-collapse">
-              <thead className="bg-[#F8F9FB]">
+          <div className="dnk-admin-scroll overflow-x-auto">
+            <table className="w-full min-w-[1200px] text-left">
+              <thead className="border-b border-slate-100 bg-slate-50/70">
                 <tr>
                   <th className={th}>Client Name</th>
                   <th className={th}>Email</th>
@@ -335,28 +355,33 @@ const RegisterList = () => {
                   <th className={`${th} text-center`}>Delete</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF0F4]">
+              <tbody className="divide-y divide-slate-100">
                 {searchedList.map((data) => (
-                  <tr key={data._id} className="hover:bg-[#F8F9FB]">
-                    <td className={`${td} font-medium text-[#1A2233]`}>{data.fullName}</td>
+                  <tr key={data._id} className="transition-colors hover:bg-slate-50/80">
+                    <td className={`${td} font-semibold text-slate-900`}>{data.fullName}</td>
                     <td className={td}>{data.email}</td>
-                    <td className={td}>{data.phone}</td>
+                    <td className={`${td} tabular-nums`}>{data.phone}</td>
                     <td className={td}>
-                      {data.status && <Badge>{data.status}</Badge>}
+                      {data.status && <Badge tone="info">{data.status}</Badge>}
                     </td>
                     <td className={td}>{data.type}</td>
-                    <td className={td}>{data.budget}</td>
+                    <td className={`${td} font-medium text-slate-900`}>{data.budget}</td>
                     <td className={td}>{data.buyingTimeline}</td>
                     <td className={td}>
                       <div className="flex items-center gap-1.5">
-                        <span>{data.sourcedRm}</span>
-                        <button onClick={() => handleEditRm(data)} title="Change Sourced RM">
-                          <MdEdit className="cursor-pointer text-[#0F2C45]/50 hover:text-[#0F2C45]" />
+                        <span className="font-medium text-slate-800">{data.sourcedRm}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleEditRm(data)}
+                          title="Change Sourced RM"
+                          className="inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:bg-teal-50 hover:text-teal-700"
+                        >
+                          <MdEdit className="text-sm" />
                         </button>
                       </div>
                     </td>
                     <td className={td}>{data.attendedRm}</td>
-                    <td className={td}>
+                    <td className={`${td} tabular-nums text-slate-500`}>
                       {new Date(data.updatedAt).toLocaleString(undefined, {
                         year: "numeric",
                         month: "2-digit",
@@ -365,10 +390,17 @@ const RegisterList = () => {
                         minute: "2-digit",
                       })}
                     </td>
-                    <td className={td}>{data.remark}</td>
-                    <td className="text-center">
-                      <button onClick={() => handleDelete(data._id)} title="Delete">
-                        <MdDelete className="cursor-pointer text-lg text-red-400 hover:text-red-600" />
+                    <td className={`${td} max-w-[200px] truncate`} title={data.remark}>
+                      {data.remark}
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(data._id)}
+                        title="Delete"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                      >
+                        <MdDelete className="text-base" />
                       </button>
                     </td>
                   </tr>

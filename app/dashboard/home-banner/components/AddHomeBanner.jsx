@@ -1,12 +1,17 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { MdSave, MdClear, MdCampaign } from "react-icons/md";
 import HomeBannerDefault from "@/public/assets/icons/coverimage.webp";
 import AboutBannerDefault from "@/public/assets/icons/adposter.webp";
 import { useProjectServices } from "@/services/projectServices";
 import Swal from "sweetalert2";
 import { WWURL } from "@/url/axios";
-import Image from "next/image";
+import PageHeader from "../../components/ui/PageHeader";
+import Card from "../../components/ui/Card";
+import Button from "../../components/ui/Button";
+import ImageDropzone from "../../components/ui/ImageDropzone";
+import { Input, Textarea } from "../../components/ui/Field";
 
 export const AddHomeBanner = () => {
   const [homeBanner, setHomeBanner] = useState({
@@ -22,9 +27,9 @@ export const AddHomeBanner = () => {
   const [imageUrl, setImageUrl] = useState(HomeBannerDefault);
   const [mobileImageUrl, setMobileImageUrl] = useState(AboutBannerDefault);
   const [aboutImageUrl, setAboutImageUrl] = useState(AboutBannerDefault);
+  const [saving, setSaving] = useState(false);
 
-  const { putHomeBanner, postHomeBannerImage, getHomeBannerR } =
-    useProjectServices();
+  const { putHomeBanner, postHomeBannerImage, getHomeBannerR } = useProjectServices();
 
   useEffect(() => {
     fetchBanner();
@@ -35,7 +40,6 @@ export const AddHomeBanner = () => {
       const response = await getHomeBannerR();
       if (response.success && response.data.length > 0) {
         const data = response.data[0];
-
         setHomeBanner({
           image: data.image || null,
           mobileImage: data.mobileImage || null,
@@ -44,9 +48,7 @@ export const AddHomeBanner = () => {
           bannerSubTitle: data.bannerSubTitle || "",
           announcement: data.announcement || "",
         });
-
         setHomeBannerId(data._id);
-
         if (data.image) setImageUrl(WWURL + data.image);
         if (data.mobileImage) setMobileImageUrl(WWURL + data.mobileImage);
         if (data.aboutImage) setAboutImageUrl(WWURL + data.aboutImage);
@@ -57,18 +59,13 @@ export const AddHomeBanner = () => {
   };
 
   const handleFileInput = (e, type) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (!file) return;
-
     setHomeBanner((prev) => ({ ...prev, [type]: file }));
-
-    if (type === "image") {
-      setImageUrl(URL.createObjectURL(file));
-    } else if (type === "mobileImage") {
-      setMobileImageUrl(URL.createObjectURL(file));
-    } else if (type === "aboutImage") {
-      setAboutImageUrl(URL.createObjectURL(file));
-    }
+    const url = URL.createObjectURL(file);
+    if (type === "image") setImageUrl(url);
+    else if (type === "mobileImage") setMobileImageUrl(url);
+    else if (type === "aboutImage") setAboutImageUrl(url);
   };
 
   const handleChange = (e) => {
@@ -78,173 +75,149 @@ export const AddHomeBanner = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+    setSaving(true);
     try {
       const formdata = new FormData();
-
-      if (homeBanner.image instanceof File)
-        formdata.append("image", homeBanner.image);
-
-      if (homeBanner.mobileImage instanceof File)
-        formdata.append("mobileImage", homeBanner.mobileImage);
-
-      if (homeBanner.aboutImage instanceof File)
-        formdata.append("aboutImage", homeBanner.aboutImage);
-
+      if (homeBanner.image instanceof File) formdata.append("image", homeBanner.image);
+      if (homeBanner.mobileImage instanceof File) formdata.append("mobileImage", homeBanner.mobileImage);
+      if (homeBanner.aboutImage instanceof File) formdata.append("aboutImage", homeBanner.aboutImage);
       formdata.append("bannerTitle", homeBanner.bannerTitle);
       formdata.append("bannerSubTitle", homeBanner.bannerSubTitle);
       formdata.append("announcement", homeBanner.announcement);
 
-      let response;
-      if (homeBannerId) {
-        response = await putHomeBanner(homeBannerId, formdata);
-      } else {
-        response = await postHomeBannerImage(formdata);
-      }
+      const response = homeBannerId
+        ? await putHomeBanner(homeBannerId, formdata)
+        : await postHomeBannerImage(formdata);
 
       if (response.success) {
-        Swal.fire("Success", "Home banner saved successfully", "success");
+        Swal.fire({
+          toast: true,
+          position: "top-end",
+          icon: "success",
+          title: "General settings saved",
+          showConfirmButton: false,
+          timer: 2500,
+        });
         fetchBanner();
       } else {
-        Swal.fire("Failed", "Failed to save home banner", "error");
+        Swal.fire("Failed", "Failed to save home banner.", "error");
       }
     } catch (err) {
-      Swal.fire(
-        "Failed",
-        err?.response?.data?.message || "Banner upload failed",
-        "error"
-      );
+      Swal.fire("Failed", err?.response?.data?.message || "Banner upload failed", "error");
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
-    <div className="text-black py-5">
-      <h1 className="font-semibold mb-4 text-black">
-        {homeBannerId ? "Update" : "Add"} Home Page Data
-      </h1>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Site Settings"
+        title="General Settings"
+        description="Manage the website breaking-news ticker, hero banners, headlines, and about imagery."
+      />
 
-      {/* Website Announcement */}
-        <label className="block mb-1 font-medium">Website Announcement & Breaking  News </label>
-        <div className="flex gap-2 items-center mb-4">
-  <input
-    name="announcement"
-    value={homeBanner.announcement}
-    onChange={handleChange}
-    type="text"
-    className="w-full border border-[#040406] p-2 rounded"
-    placeholder="Add announcement • breaking news here • Separate with • for multiple announcements"
-    required
-  />
+      <form onSubmit={handleSubmit} encType="multipart/form-data" className="space-y-6">
+        {/* Announcement Ticker */}
+        <Card className="p-6">
+          <div className="mb-4 flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+              <MdCampaign className="text-lg" />
+            </span>
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900">
+                Breaking News & Announcement Ticker
+              </h3>
+              <p className="text-xs text-slate-500">
+                Shown in the gold bar at the top of the main website. Separate multiple items with •
+              </p>
+            </div>
+          </div>
 
-  <button
-    type="button"
-    onClick={() =>
-      setHomeBanner((prev) => ({
-        ...prev,
-        announcement: "",
-      }))
-    }
-    className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded"
-  >
-    Clear
-  </button>
-</div>
-
-      <form onSubmit={handleSubmit} encType="multipart/form-data">
-        {/* Main Banner Image */}
-        <div className="mb-6">
-          <label htmlFor="image">
-            <Image
-              width={800}
-              height={400}
-              className="w-full h-[400px] object-cover cursor-pointer rounded border"
-              src={imageUrl}
-              alt="Home Banner"
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <Input
+              wrapperClassName="flex-1"
+              name="announcement"
+              value={homeBanner.announcement}
+              onChange={handleChange}
+              placeholder="New launch in Dubai Hills • Book your private tour today"
+              required
             />
-          </label>
-          <input
-            type="file"
+            <Button
+              type="button"
+              variant="danger-soft"
+              onClick={() => setHomeBanner((prev) => ({ ...prev, announcement: "" }))}
+            >
+              <MdClear className="text-base" /> Clear
+            </Button>
+          </div>
+        </Card>
+
+        {/* Hero Copy */}
+        <Card className="p-6 space-y-4">
+          <h3 className="text-sm font-semibold text-slate-900">Hero Headlines</h3>
+          <Input
+            label="Banner Title"
+            name="bannerTitle"
+            required
+            value={homeBanner.bannerTitle}
+            onChange={handleChange}
+            placeholder="Main homepage heading"
+          />
+          <Textarea
+            label="Banner Sub Title"
+            name="bannerSubTitle"
+            rows={3}
+            value={homeBanner.bannerSubTitle || ""}
+            onChange={handleChange}
+            placeholder="Supporting subtitle shown under the main headline"
+          />
+        </Card>
+
+        {/* Images */}
+        <Card className="p-6 space-y-5">
+          <h3 className="text-sm font-semibold text-slate-900">Homepage & About Media</h3>
+          <ImageDropzone
             id="image"
             name="image"
-            accept="image/*"
+            label="Desktop Hero Banner"
+            src={imageUrl}
+            alt="Desktop home banner"
             onChange={(e) => handleFileInput(e, "image")}
-            className="hidden"
+            aspectClass="h-72 w-full"
+            hint="Wide landscape image (1920×900px recommended)"
           />
-        </div>
 
-         {/* Mobile Banner */}
-        <div className="mb-6">
-          <label className="block mb-1 font-medium">Mobile Screen Banner</label>
-          <label htmlFor="mobileImage">
-            <Image
-              width={800}
-              height={400}
-              className="w-fit h-[400px] object-cover cursor-pointer rounded border"
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <ImageDropzone
+              id="mobileImage"
+              name="mobileImage"
+              label="Mobile Hero Banner"
               src={mobileImageUrl}
-              alt="Mobile Banner"
+              alt="Mobile hero banner"
+              onChange={(e) => handleFileInput(e, "mobileImage")}
+              aspectClass="h-64 w-full"
+              hint="Portrait or square image optimized for mobile screens"
             />
-          </label>
-          <input
-            type="file"
-            id="mobileImage"
-            accept="image/*"
-            onChange={(e) => handleFileInput(e, "mobileImage")}
-            className="hidden"
-          />
-        </div>
-
-        {/* Banner Title */}
-        <label className="block mb-1 font-medium">Banner Title *</label>
-        <input
-          name="bannerTitle"
-          value={homeBanner.bannerTitle}
-          onChange={handleChange}
-          type="text"
-          className="w-full border border-[#040406] p-2 rounded mb-4"
-          placeholder="Banner Title"
-          required
-        />
-
-        {/* Banner Sub Title */}
-        <label className="block mb-1 font-medium">Banner Sub Title *</label>
-        <textarea
-              placeholder="Banner Sub Title"
-              type="text"
-              name="bannerSubTitle"
-              onChange={handleChange}
-              value={homeBanner.bannerSubTitle || ""}
-              cols="30"
-              rows="3"
-              className="w-full  border border-[#040406] p-[10px] rounded mb-[25px]"
-            />
-
-        {/* About Image */}
-        <div className="mb-6">
-          <label htmlFor="aboutImage">
-            <Image
-              width={800}
-              height={400}
-              className="w-fit h-[400px] object-cover cursor-pointer rounded border"
+            <ImageDropzone
+              id="aboutImage"
+              name="aboutImage"
+              label="About Section Image"
               src={aboutImageUrl}
-              alt="About Banner"
+              alt="About section banner"
+              onChange={(e) => handleFileInput(e, "aboutImage")}
+              aspectClass="h-64 w-full"
+              hint="Displayed on the homepage & About page"
             />
-          </label>
-          <input
-            type="file"
-            id="aboutImage"
-            name="aboutImage"
-            accept="image/*"
-            onChange={(e) => handleFileInput(e, "aboutImage")}
-            className="hidden"
-          />
-        </div>
+          </div>
 
-        <button
-          type="submit"
-          className="bg-[#00A3FF] hover:bg-[#6A9F43] px-10 py-2 rounded text-white"
-        >
-          {homeBannerId ? "Update" : "Submit"}
-        </button>
+          <div className="flex justify-end border-t border-slate-100 pt-4">
+            <Button type="submit" variant="accent" size="lg" loading={saving}>
+              <MdSave className="text-base" />
+              {homeBannerId ? "Save Settings" : "Create Settings"}
+            </Button>
+          </div>
+        </Card>
       </form>
     </div>
   );

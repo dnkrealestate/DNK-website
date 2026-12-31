@@ -1,10 +1,10 @@
-import React from 'react'
-import AddPromotion from './components/AddPromotion'
+import React from "react";
+import AddPromotion from "./components/AddPromotion";
 
-export default function page() {
+export default function AddPromotionPage() {
   return (
-    <div>
+    <div className="dnk-legacy-form">
       <AddPromotion />
     </div>
-  )
+  );
 }

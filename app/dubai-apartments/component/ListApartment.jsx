@@ -7,6 +7,7 @@ import {
 } from "react-icons/md";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { getProjectBadgeState } from "@/utils/projectStatus";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
 import "swiper/css";
@@ -38,7 +39,7 @@ const ListApartment = ({ initialProjects }) => {
 
   const handlePopupSubmit = () => {
     if (selectedProject) {
-      const slug = selectedProject.projectname
+      const slug = String(selectedProject.projectname || "").trim()
         .replace(/\s+/g, "-")
         .toLowerCase();
       setIsPopupVisible(false);
@@ -114,21 +115,30 @@ const ListApartment = ({ initialProjects }) => {
                         }}
                         aria-label={data.projectname}
                       >
-                        {data.runingstatus === "newlaunch" && (
-                          <div className="card-status-tag text-xs bg-red-600 text-white rotate-[-40deg] w-fit px-9 absolute top-8 left-[-35px]">
-                            <h6>New Launch</h6>
-                          </div>
-                        )}
-                        {data.runingstatus === "soldout" && (
-                          <div className="card-status-tag text-xs bg-orange-500 text-black rotate-[-40deg] w-fit px-12 absolute top-8 left-[-35px]">
-                            <h6>SOLD OUT</h6>
-                          </div>
-                        )}
-                        <div className="bg-[#0000006b] backdrop-blur-sm border border-white rounded-full w-fit px-5 py-0 absolute top-2 right-2">
-                          <h6 className="text-white text-xs">
-                            Under Construction
-                          </h6>
-                        </div>
+                        {(() => {
+                          const badge = getProjectBadgeState(data);
+                          return (
+                            <>
+                              {badge.showNewLaunch && (
+                                <div className="card-status-tag text-xs bg-red-600 text-white rotate-[-40deg] w-fit px-9 absolute top-8 left-[-35px]">
+                                  <h6>New Launch</h6>
+                                </div>
+                              )}
+                              {badge.showSoldOut && (
+                                <div className="card-status-tag text-xs bg-orange-500 text-black rotate-[-40deg] w-fit px-12 absolute top-8 left-[-35px]">
+                                  <h6>SOLD OUT</h6>
+                                </div>
+                              )}
+                              {badge.constructionBadge && (
+                                <div className="bg-[#0000006b] backdrop-blur-sm border border-white rounded-full w-fit px-5 py-0 absolute top-2 right-2">
+                                  <h6 className="text-white text-xs">
+                                    {badge.constructionBadge.label}
+                                  </h6>
+                                </div>
+                              )}
+                            </>
+                          );
+                        })()}
                         {data.startingprice && (
                           <div className="bg-[#FFC700] border border-white rounded-l-full rounded-r-none w-fit px-5 py-0 absolute bottom-[-10px] right-0">
                             <h6>Starting From: {data.startingprice}</h6>

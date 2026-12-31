@@ -26,27 +26,28 @@
 .ny-greeting-bar::after {
   content: "";
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 45%;
   pointer-events: none;
   background: linear-gradient(
     110deg,
     transparent 0%,
-    transparent 42%,
-    rgba(250, 194, 90, 0.08) 50%,
-    transparent 58%,
+    rgba(250, 194, 90, 0.09) 50%,
     transparent 100%
   );
-  background-size: 260% 100%;
+  transform: translate3d(0, 0, 0);
   animation: ny-shimmer-sweep 8s ease-in-out infinite;
 }
 
 @keyframes ny-shimmer-sweep {
   0% {
-    background-position: 160% 0;
+    transform: translate3d(-20%, 0, 0);
   }
   55%,
   100% {
-    background-position: -120% 0;
+    transform: translate3d(380%, 0, 0);
   }
 }
 
@@ -107,7 +108,6 @@
 
 .ny-hero-star {
   animation: ny-twinkle var(--ny-dur, 4s) ease-in-out var(--ny-delay, 0s) infinite;
-  will-change: opacity, transform;
 }
 
 @keyframes ny-twinkle {
@@ -184,6 +184,26 @@
   }
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* Avoid expensive mobile backdrop-filter readback & full-width SVG drop-shadow over live canvas */
+@media (max-width: 639px) {
+  .ny-countdown-chip {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .ny-snow-toggle,
+  .ny-floating-capsule {
+    background: rgba(9, 11, 17, 0.92);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .ny-snow-crest {
+    filter: none;
   }
 }
 

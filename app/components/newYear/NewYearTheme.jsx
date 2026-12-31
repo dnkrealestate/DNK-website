@@ -36,14 +36,14 @@ function SnowflakeIcon({ active }) {
 /**
  * Shared annual looping New Year Snowfall & Sparkle Burst theme.
  * Automatically activates every year in Dubai time (UTC+4):
- *   - Dec 20–31: Countdown to next year + snowfall + sparkle burst button
+ *   - Dec 26–31: Countdown to next year (after Christmas) + snowfall + sparkle burst button
  *   - Jan 1:     Full 24h continuous sparkle bursts + "Cheers to {year}"
  *   - Jan 2–3:   Calm New Year celebration + snowfall
- *   - Jan 4–Dec 19: Completely OFF (renders null)
+ *   - Jan 4–Dec 25: Completely OFF (renders null)
  *
  * Preview flags:
  *   - ?nydemo=1         -> Preview Jan 1 New Year's Day celebration
- *   - ?nydemo=countdown -> Preview Dec 20–31 countdown
+ *   - ?nydemo=countdown -> Preview Dec 26–31 countdown
  */
 export default function NewYearTheme({ variant = "inline", align = "left" }) {
   const [season, setSeason] = useState(null);
@@ -52,7 +52,7 @@ export default function NewYearTheme({ variant = "inline", align = "left" }) {
   const [mobileLifted, setMobileLifted] = useState(false);
 
   // Check annual schedule on mount and re-check every 30s so midnight
-  // transitions (Dec 20 ON, Jan 1 bursts ON, Jan 4 OFF) happen live
+  // transitions (Dec 26 ON, Jan 1 bursts ON, Jan 4 OFF) happen live
   // without needing a reload or site rebuild.
   useEffect(() => {
     const syncSeason = () => {
@@ -141,7 +141,7 @@ export default function NewYearTheme({ variant = "inline", align = "left" }) {
     }, 60);
   }, [snowEnabled]);
 
-  // Off-season (Jan 4 – Dec 19 GST) or before client mount: render nothing at all
+  // Off-season (Jan 4 – Dec 25 GST) or before client mount: render nothing at all
   if (!season || !season.active) return null;
 
   if (variant === "floating") {

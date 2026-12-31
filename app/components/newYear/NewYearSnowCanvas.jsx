@@ -3,10 +3,158 @@
 import { useEffect, useRef } from "react";
 import { getNewYearSeasonState } from "./newYearSchedule";
 
-const MAX_ACTIVE_SPARKS = 280;
+const MAX_ACTIVE_SPARKS_DESKTOP = 280;
+const MAX_ACTIVE_SPARKS_MOBILE = 120;
+
+const SPARK_PALETTE = [
+  "#fff6dc",
+  "#fac25a",
+  "#ffe39a",
+  "#ce8745",
+  "#ffffff",
+  "#dceeff",
+];
+
+function createOffscreenCanvas(size) {
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  return c;
+}
+
+/**
+ * Pre-render particle sprites once so the rAF loop only calls drawImage()
+ * with zero per-frame createRadialGradient(), path tessellation, or save/restore.
+ */
+function buildParticleSprites() {
+  // Soft radial snowflake (draw size = radius * 1.9 * 2)
+  const softSize = 64;
+  const softCanvas = createOffscreenCanvas(softSize);
+  const softCtx = softCanvas.getContext("2d");
+  if (softCtx) {
+    const c = softSize / 2;
+    const sr = 28;
+    const grad = softCtx.createRadialGradient(c, c, 0, c, c, sr);
+    grad.addColorStop(0, "rgba(255, 255, 255, 1)");
+    grad.addColorStop(0.55, "rgba(225, 240, 255, 0.55)");
+    grad.addColorStop(1, "rgba(225, 240, 255, 0)");
+    softCtx.fillStyle = grad;
+    softCtx.beginPath();
+    softCtx.arc(c, c, sr, 0, Math.PI * 2);
+    softCtx.fill();
+  }
+
+  // Warm gold stardust + 4-point diamond flare (draw size = radius * 2.8 * 2)
+  const goldSize = 64;
+  const goldCanvas = createOffscreenCanvas(goldSize);
+  const goldCtx = goldCanvas.getContext("2d");
+  if (goldCtx) {
+    const c = goldSize / 2;
+    const sr = 28;
+    const grad = goldCtx.createRadialGradient(c, c, 0, c, c, sr);
+    grad.addColorStop(0, "rgba(255, 244, 200, 1)");
+    grad.addColorStop(0.35, "rgba(250, 194, 90, 0.7)");
+    grad.addColorStop(1, "rgba(250, 194, 90, 0)");
+    goldCtx.fillStyle = grad;
+    goldCtx.beginPath();
+    goldCtx.arc(c, c, sr, 0, Math.PI * 2);
+    goldCtx.fill();
+
+    const tip = (1.45 / 2.8) * sr;
+    const waist = (0.34 / 2.8) * sr;
+    goldCtx.fillStyle = "rgba(255, 248, 224, 1)";
+    goldCtx.beginPath();
+    goldCtx.moveTo(c, c - tip);
+    goldCtx.lineTo(c + waist, c - waist);
+    goldCtx.lineTo(c + tip, c);
+    goldCtx.lineTo(c + waist, c + waist);
+    goldCtx.lineTo(c, c + tip);
+    goldCtx.lineTo(c - waist, c + waist);
+    goldCtx.lineTo(c - tip, c);
+    goldCtx.lineTo(c - waist, c - waist);
+    goldCtx.closePath();
+    goldCtx.fill();
+  }
+
+  // 6-arm foreground crystalline snowflake (arm radius 26 inside 64x64)
+  const crystalSize = 64;
+  const crystalArm = 26;
+  const crystalCanvas = createOffscreenCanvas(crystalSize);
+  const crystalCtx = crystalCanvas.getContext("2d");
+  if (crystalCtx) {
+    const c = crystalSize / 2;
+    crystalCtx.translate(c, c);
+    crystalCtx.strokeStyle = "rgba(235, 245, 255, 1)";
+    crystalCtx.lineWidth = Math.max(1.5, crystalArm * 0.14);
+    crystalCtx.lineCap = "round";
+    for (let i = 0; i < 6; i++) {
+      crystalCtx.rotate(Math.PI / 3);
+      crystalCtx.beginPath();
+      crystalCtx.moveTo(0, 0);
+      crystalCtx.lineTo(0, -crystalArm);
+      crystalCtx.stroke();
+
+      const b1 = -crystalArm * 0.56;
+      const bLen = crystalArm * 0.3;
+      crystalCtx.beginPath();
+      crystalCtx.moveTo(0, b1);
+      crystalCtx.lineTo(-bLen * 0.72, b1 - bLen * 0.65);
+      crystalCtx.moveTo(0, b1);
+      crystalCtx.lineTo(bLen * 0.72, b1 - bLen * 0.65);
+      crystalCtx.stroke();
+    }
+  }
+
+  // Soft burst flash bloom (draw size = radius * 2)
+  const bloomSize = 128;
+  const bloomCanvas = createOffscreenCanvas(bloomSize);
+  const bloomCtx = bloomCanvas.getContext("2d");
+  if (bloomCtx) {
+    const c = bloomSize / 2;
+    const br = 60;
+    const grad = bloomCtx.createRadialGradient(c, c, 0, c, c, br);
+    grad.addColorStop(0, "rgba(255, 240, 190, 1)");
+    grad.addColorStop(0.45, "rgba(250, 194, 90, 0.45)");
+    grad.addColorStop(1, "rgba(250, 194, 90, 0)");
+    bloomCtx.fillStyle = grad;
+    bloomCtx.beginPath();
+    bloomCtx.arc(c, c, br, 0, Math.PI * 2);
+    bloomCtx.fill();
+  }
+
+  // Spark golden glow halo (replaces ctx.shadowBlur & per-spark radial gradients)
+  const sparkGlowSize = 64;
+  const sparkGlowCanvas = createOffscreenCanvas(sparkGlowSize);
+  const sparkGlowCtx = sparkGlowCanvas.getContext("2d");
+  if (sparkGlowCtx) {
+    const c = sparkGlowSize / 2;
+    const gr = 30;
+    const grad = sparkGlowCtx.createRadialGradient(c, c, 0, c, c, gr);
+    grad.addColorStop(0, "rgba(250, 194, 90, 0.9)");
+    grad.addColorStop(1, "rgba(250, 194, 90, 0)");
+    sparkGlowCtx.fillStyle = grad;
+    sparkGlowCtx.beginPath();
+    sparkGlowCtx.arc(c, c, gr, 0, Math.PI * 2);
+    sparkGlowCtx.fill();
+  }
+
+  return {
+    soft: softCanvas,
+    softScale: 1.9 * (softSize / 56),
+    gold: goldCanvas,
+    goldScale: 2.8 * (goldSize / 56),
+    crystal: crystalCanvas,
+    crystalScale: crystalSize / (crystalArm * 2),
+    bloom: bloomCanvas,
+    bloomScale: bloomSize / 120,
+    sparkGlow: sparkGlowCanvas,
+    sparkGlowScale: sparkGlowSize / 60,
+  };
+}
 
 /**
  * Full-viewport luxury winter snowfall & champagne-gold stardust canvas.
+ * - Pre-rendered offscreen sprite atlas (zero per-frame gradients or save/restore)
  * - 3 parallax depth layers (distant mist, soft snow, foreground crystalline flakes)
  * - Subtle gold New Year sparkles that gently twinkle
  * - Organic sine-wave wind + soft pointer breeze on desktop
@@ -32,34 +180,60 @@ export default function NewYearSnowCanvas({
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
+    let cancelled = false;
     let width = 0;
     let height = 0;
     let dpr = 1;
     let rafId = null;
+    let startupRafId = null;
+    let resizeTimer = null;
     let lastTime = performance.now();
     let pointerWindTarget = 0;
     let pointerWind = 0;
     let lastPointerX = null;
 
+    const isCoarsePointer =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(pointer: coarse)").matches;
+
     let allDayCelebration =
       celebrateAllDay ||
       getNewYearSeasonState(new Date(), window.location.search).isNewYearsDay;
     let nextDayCheckIn = 30;
-    let nextBurstIn = 0.7;
+    let nextBurstIn = 1.6;
     const pendingTimers = new Set();
     const scheduleTimeout = (fn, ms) => {
       const id = window.setTimeout(() => {
         pendingTimers.delete(id);
-        fn();
+        if (!cancelled) fn();
       }, ms);
       pendingTimers.add(id);
     };
 
-    const resize = () => {
+    const sprites = buildParticleSprites();
+
+    const resize = (force = false) => {
       const rect = canvas.getBoundingClientRect();
       const nextW = Math.max(1, Math.round(rect.width || window.innerWidth));
       const nextH = Math.max(1, Math.round(rect.height || window.innerHeight));
-      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Ignore minor mobile URL-bar shrink events to avoid reallocating the
+      // GPU backing store texture mid-scroll.
+      if (
+        !force &&
+        isCoarsePointer &&
+        width > 0 &&
+        Math.abs(nextW - width) < 2 &&
+        nextH <= height &&
+        height - nextH < 140
+      ) {
+        return;
+      }
+
+      // Cap DPR at 1.5 on narrow mobile viewports (~44% fewer pixels than 2x)
+      // while keeping desktop up to 2x.
+      const maxDpr = nextW < 640 ? 1.5 : 2;
+      const nextDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       const pixelW = Math.ceil(nextW * nextDpr);
       const pixelH = Math.ceil(nextH * nextDpr);
 
@@ -79,13 +253,16 @@ export default function NewYearSnowCanvas({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    resize();
+    resize(true);
 
     const getFlakeCount = (w) => {
       if (w < 640) return 44;
       if (w < 1024) return 72;
       return 108;
     };
+
+    const getMaxSparks = () =>
+      width < 640 ? MAX_ACTIVE_SPARKS_MOBILE : MAX_ACTIVE_SPARKS_DESKTOP;
 
     const makeFlake = (randomY = true) => {
       const layerRoll = Math.random();
@@ -144,19 +321,14 @@ export default function NewYearSnowCanvas({
     const blooms = [];
 
     const spawnBurst = (originX, originY, count = 46) => {
-      const palette = [
-        "#fff6dc",
-        "#fac25a",
-        "#ffe39a",
-        "#ce8745",
-        "#ffffff",
-        "#dceeff",
-      ];
-      // Trim oldest sparks if continuous celebration gets dense
-      const allowed = Math.max(0, MAX_ACTIVE_SPARKS - sparks.length);
-      const actualCount = Math.min(count, allowed > 0 ? allowed : Math.floor(count * 0.4));
+      const maxSparks = getMaxSparks();
+      const allowed = Math.max(0, maxSparks - sparks.length);
+      const actualCount = Math.min(
+        count,
+        allowed > 0 ? allowed : Math.floor(count * 0.35)
+      );
 
-      if (blooms.length < 6) {
+      if (blooms.length < (width < 640 ? 4 : 6)) {
         blooms.push({
           x: originX,
           y: originY,
@@ -167,7 +339,9 @@ export default function NewYearSnowCanvas({
       }
 
       for (let i = 0; i < actualCount; i++) {
-        const theta = (Math.PI * 2 * i) / Math.max(1, actualCount) + (Math.random() - 0.5) * 0.28;
+        const theta =
+          (Math.PI * 2 * i) / Math.max(1, actualCount) +
+          (Math.random() - 0.5) * 0.28;
         const speed = 55 + Math.random() * 205;
         sparks.push({
           x: originX,
@@ -179,92 +353,42 @@ export default function NewYearSnowCanvas({
           life: 0,
           maxLife: 0.95 + Math.random() * 0.85,
           size: 1.2 + Math.random() * 2.4,
-          color: palette[Math.floor(Math.random() * palette.length)],
+          color: SPARK_PALETTE[Math.floor(Math.random() * SPARK_PALETTE.length)],
         });
       }
     };
 
     const triggerRandomSkyBurst = () => {
+      const isMobile = width < 640;
       const x = width * (0.14 + Math.random() * 0.72);
       const y = height * (0.12 + Math.random() * 0.36);
-      const count = 34 + Math.floor(Math.random() * 24);
+      const count = isMobile
+        ? 22 + Math.floor(Math.random() * 14)
+        : 34 + Math.floor(Math.random() * 24);
       spawnBurst(x, y, count);
 
       // Occasionally launch a companion champagne burst on the opposite side
-      if (Math.random() < 0.38) {
+      if (Math.random() < (isMobile ? 0.28 : 0.38)) {
         scheduleTimeout(() => {
           if (document.hidden) return;
-          const x2 = x < width * 0.5 ? width * (0.58 + Math.random() * 0.28) : width * (0.14 + Math.random() * 0.28);
+          const x2 =
+            x < width * 0.5
+              ? width * (0.58 + Math.random() * 0.28)
+              : width * (0.14 + Math.random() * 0.28);
           const y2 = height * (0.14 + Math.random() * 0.32);
-          spawnBurst(x2, y2, 30 + Math.floor(Math.random() * 18));
+          spawnBurst(
+            x2,
+            y2,
+            isMobile
+              ? 18 + Math.floor(Math.random() * 12)
+              : 30 + Math.floor(Math.random() * 18)
+          );
         }, 260 + Math.floor(Math.random() * 240));
       }
     };
 
-    const drawCrystalFlake = (r, alpha) => {
-      ctx.save();
-      ctx.strokeStyle = `rgba(235, 245, 255, ${alpha})`;
-      ctx.lineWidth = Math.max(0.75, r * 0.14);
-      ctx.lineCap = "round";
-      for (let i = 0; i < 6; i++) {
-        ctx.rotate(Math.PI / 3);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(0, -r);
-        ctx.stroke();
-
-        // Delicate side branches
-        const b1 = -r * 0.56;
-        const bLen = r * 0.3;
-        ctx.beginPath();
-        ctx.moveTo(0, b1);
-        ctx.lineTo(-bLen * 0.72, b1 - bLen * 0.65);
-        ctx.moveTo(0, b1);
-        ctx.lineTo(bLen * 0.72, b1 - bLen * 0.65);
-        ctx.stroke();
-      }
-      ctx.restore();
-    };
-
-    const drawGoldSpark = (r, alpha) => {
-      ctx.save();
-      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.8);
-      grad.addColorStop(0, `rgba(255, 244, 200, ${alpha})`);
-      grad.addColorStop(0.35, `rgba(250, 194, 90, ${alpha * 0.7})`);
-      grad.addColorStop(1, "rgba(250, 194, 90, 0)");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 2.8, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Tiny 4-point diamond flare
-      ctx.fillStyle = `rgba(255, 248, 224, ${alpha})`;
-      ctx.beginPath();
-      ctx.moveTo(0, -r * 1.45);
-      ctx.lineTo(r * 0.34, -r * 0.34);
-      ctx.lineTo(r * 1.45, 0);
-      ctx.lineTo(r * 0.34, r * 0.34);
-      ctx.lineTo(0, r * 1.45);
-      ctx.lineTo(-r * 0.34, r * 0.34);
-      ctx.lineTo(-r * 1.45, 0);
-      ctx.lineTo(-r * 0.34, -r * 0.34);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    };
-
-    const drawSoftFlake = (r, alpha) => {
-      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.9);
-      grad.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
-      grad.addColorStop(0.55, `rgba(225, 240, 255, ${alpha * 0.55})`);
-      grad.addColorStop(1, "rgba(225, 240, 255, 0)");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2);
-      ctx.fill();
-    };
-
     const frame = (now) => {
+      if (cancelled) return;
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
       const t = now * 0.001;
@@ -290,7 +414,7 @@ export default function NewYearSnowCanvas({
         nextBurstIn -= dt;
         if (nextBurstIn <= 0) {
           triggerRandomSkyBurst();
-          nextBurstIn = 1.35 + Math.random() * 1.05;
+          nextBurstIn = (width < 640 ? 1.85 : 1.35) + Math.random() * 1.05;
         }
       }
 
@@ -298,6 +422,9 @@ export default function NewYearSnowCanvas({
       pointerWind += (pointerWindTarget - pointerWind) * Math.min(1, dt * 3.5);
       pointerWindTarget *= Math.pow(0.25, dt);
 
+      const crystalFlakes = [];
+
+      // Pass 1: Update all flakes & draw non-rotated soft/gold sprites with zero transform changes
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
         const depthFactor = 0.55 + f.layer * 0.38;
@@ -316,25 +443,40 @@ export default function NewYearSnowCanvas({
           f.x = -24;
         }
 
+        if (f.isCrystal) {
+          crystalFlakes.push(f);
+          continue;
+        }
+
         const twinkle = f.isGold
           ? 0.5 + 0.5 * Math.sin(t * f.twinkleSpeed + f.phase)
           : 1;
-        const alpha = f.opacity * twinkle;
+        ctx.globalAlpha = f.opacity * twinkle;
 
-        ctx.save();
-        ctx.translate(f.x, f.y);
         if (f.isGold) {
-          drawGoldSpark(f.radius, alpha);
-        } else if (f.isCrystal) {
-          ctx.rotate(f.angle);
-          drawCrystalFlake(f.radius, alpha);
+          const half = f.radius * sprites.goldScale;
+          ctx.drawImage(sprites.gold, f.x - half, f.y - half, half * 2, half * 2);
         } else {
-          drawSoftFlake(f.radius, alpha);
+          const half = f.radius * sprites.softScale;
+          ctx.drawImage(sprites.soft, f.x - half, f.y - half, half * 2, half * 2);
         }
-        ctx.restore();
       }
 
-      // Draw soft burst flash blooms
+      // Pass 2: Draw foreground crystal flakes rotated directly via setTransform
+      if (crystalFlakes.length > 0) {
+        for (let i = 0; i < crystalFlakes.length; i++) {
+          const f = crystalFlakes[i];
+          const cos = Math.cos(f.angle) * dpr;
+          const sin = Math.sin(f.angle) * dpr;
+          const half = f.radius * sprites.crystalScale;
+          ctx.globalAlpha = f.opacity;
+          ctx.setTransform(cos, sin, -sin, cos, f.x * dpr, f.y * dpr);
+          ctx.drawImage(sprites.crystal, -half, -half, half * 2, half * 2);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // Pass 3: Soft burst flash blooms (pre-rendered sprite)
       for (let i = blooms.length - 1; i >= 0; i--) {
         const b = blooms[i];
         b.life += dt;
@@ -344,73 +486,80 @@ export default function NewYearSnowCanvas({
         }
         const p = b.life / b.maxLife;
         const radius = 10 + b.maxRadius * (1 - Math.pow(1 - p, 2));
-        const alpha = (1 - p) * 0.24;
-        const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, radius);
-        grad.addColorStop(0, `rgba(255, 240, 190, ${alpha})`);
-        grad.addColorStop(0.45, `rgba(250, 194, 90, ${alpha * 0.45})`);
-        grad.addColorStop(1, "rgba(250, 194, 90, 0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, radius, 0, Math.PI * 2);
-        ctx.fill();
+        const half = radius * sprites.bloomScale;
+        ctx.globalAlpha = (1 - p) * 0.24;
+        ctx.drawImage(sprites.bloom, b.x - half, b.y - half, half * 2, half * 2);
       }
 
-      // Draw celebratory sparkle bursts with delicate trailing streaks
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const s = sparks[i];
-        s.life += dt;
-        if (s.life >= s.maxLife) {
-          sparks.splice(i, 1);
-          continue;
-        }
-        const progress = s.life / s.maxLife;
-        const fade = 1 - progress * progress;
-        s.px = s.x;
-        s.py = s.y;
-        s.vx *= Math.pow(0.22, dt);
-        s.vy = s.vy * Math.pow(0.28, dt) + 82 * dt;
-        s.x += s.vx * dt;
-        s.y += s.vy * dt;
-
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, fade * 0.55);
-        ctx.strokeStyle = s.color;
-        ctx.lineWidth = Math.min(2.6, Math.max(0.6, s.size * 0.65));
+      // Pass 4: Celebratory sparkle bursts (trails + pre-rendered glow sprite + core)
+      if (sparks.length > 0) {
         ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(s.px, s.py);
-        ctx.lineTo(s.x, s.y);
-        ctx.stroke();
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.life += dt;
+          if (s.life >= s.maxLife) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          const progress = s.life / s.maxLife;
+          const fade = 1 - progress * progress;
+          s.px = s.x;
+          s.py = s.y;
+          s.vx *= Math.pow(0.22, dt);
+          s.vy = s.vy * Math.pow(0.28, dt) + 82 * dt;
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
 
-        // Use a radial gradient glow instead of ctx.shadowBlur — shadowBlur triggers
-        // a known Windows Chrome/ANGLE GPU tile-smear bug at fractional DPR (1.25/1.5).
-        const coreR = Math.max(0.5, s.size * (1 - progress * 0.45));
-        const glowR = coreR * 3.2;
-        ctx.globalAlpha = Math.max(0, fade * 0.48);
-        const glow = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, glowR);
-        glow.addColorStop(0, "rgba(250, 194, 90, 0.9)");
-        glow.addColorStop(1, "rgba(250, 194, 90, 0)");
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, glowR, 0, Math.PI * 2);
-        ctx.fill();
+          ctx.globalAlpha = Math.max(0, fade * 0.55);
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = Math.min(2.6, Math.max(0.6, s.size * 0.65));
+          ctx.beginPath();
+          ctx.moveTo(s.px, s.py);
+          ctx.lineTo(s.x, s.y);
+          ctx.stroke();
 
-        ctx.globalAlpha = Math.max(0, fade);
-        ctx.fillStyle = s.color;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, coreR, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+          const coreR = Math.max(0.5, s.size * (1 - progress * 0.45));
+          const glowHalf = coreR * 3.2 * sprites.sparkGlowScale;
+          ctx.globalAlpha = Math.max(0, fade * 0.48);
+          ctx.drawImage(
+            sprites.sparkGlow,
+            s.x - glowHalf,
+            s.y - glowHalf,
+            glowHalf * 2,
+            glowHalf * 2
+          );
+
+          ctx.globalAlpha = Math.max(0, fade);
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, coreR, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
+      ctx.globalAlpha = 1;
       rafId = window.requestAnimationFrame(frame);
     };
 
     const handleResize = () => {
-      resize();
-      const desired = getFlakeCount(width);
-      while (flakes.length < desired) flakes.push(makeFlake(true));
-      if (flakes.length > desired) flakes.length = desired;
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resizeTimer = null;
+        if (cancelled) return;
+        resize(false);
+        const desired = getFlakeCount(width);
+        while (flakes.length < desired) flakes.push(makeFlake(true));
+        if (flakes.length > desired) flakes.length = desired;
+      }, 120);
+    };
+
+    const handleOrientationChange = () => {
+      scheduleTimeout(() => {
+        resize(true);
+        const desired = getFlakeCount(width);
+        while (flakes.length < desired) flakes.push(makeFlake(true));
+        if (flakes.length > desired) flakes.length = desired;
+      }, 180);
     };
 
     const handlePointerMove = (e) => {
@@ -437,34 +586,61 @@ export default function NewYearSnowCanvas({
     const handleSparkleEvent = (e) => {
       const detail = e?.detail || {};
       const x = typeof detail.x === "number" ? detail.x : width * 0.72;
-      const y = typeof detail.y === "number" ? detail.y : Math.min(260, height * 0.34);
-      spawnBurst(x, y, detail.count || 48);
+      const y =
+        typeof detail.y === "number"
+          ? detail.y
+          : Math.min(260, height * 0.34);
+      const scale = width < 640 ? 0.65 : 1;
+      spawnBurst(x, y, Math.round((detail.count || 48) * scale));
       if (detail.double !== false) {
         scheduleTimeout(() => {
-          spawnBurst(width * 0.28, Math.min(220, height * 0.28), 34);
+          spawnBurst(
+            width * 0.28,
+            Math.min(220, height * 0.28),
+            Math.round(34 * scale)
+          );
         }, 260);
       }
     };
 
     window.addEventListener("resize", handleResize);
+    window.addEventListener("orientationchange", handleOrientationChange);
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("dnk-ny-sparkle", handleSparkleEvent);
     document.addEventListener("visibilitychange", handleVisibility);
 
-    rafId = window.requestAnimationFrame(frame);
+    // Wait two frames before entering the continuous loop so initial hydration
+    // and first mobile paint finish without competing for the main thread.
+    startupRafId = window.requestAnimationFrame(() => {
+      startupRafId = window.requestAnimationFrame(() => {
+        startupRafId = null;
+        if (cancelled || document.hidden || rafId !== null) return;
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(frame);
+      });
+    });
 
     // Subtle welcome shimmer burst once after splash settles (when not already in all-day mode)
+    const welcomeDelay = width < 640 ? 2200 : 1500;
     scheduleTimeout(() => {
       if (!document.hidden && !allDayCelebration) {
-        spawnBurst(width * 0.76, Math.min(250, height * 0.3), 38);
+        spawnBurst(
+          width * 0.76,
+          Math.min(250, height * 0.3),
+          width < 640 ? 24 : 38
+        );
       }
-    }, 1500);
+    }, welcomeDelay);
 
     return () => {
+      cancelled = true;
+      if (startupRafId !== null) window.cancelAnimationFrame(startupRafId);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
       pendingTimers.forEach((id) => window.clearTimeout(id));
       pendingTimers.clear();
       window.removeEventListener("resize", handleResize);
+      window.removeEventListener("orientationchange", handleOrientationChange);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("dnk-ny-sparkle", handleSparkleEvent);
       document.removeEventListener("visibilitychange", handleVisibility);

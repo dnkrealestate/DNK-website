@@ -14,22 +14,31 @@ export default function LiveIndicator({ lastUpdated, refreshing, onRefresh }) {
   }, []);
 
   return (
-    <div className="flex items-center gap-3 text-xs text-[#8791A1]">
-      <span className="flex items-center gap-1.5">
+    <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-2.5 py-1.5 text-xs text-slate-500 shadow-[0_1px_2px_rgba(15,23,42,0.02)]">
+      <span className="flex items-center gap-1.5 font-medium text-emerald-700">
         <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#18A4A0] opacity-75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#18A4A0]" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
         </span>
         Live
       </span>
-      {lastUpdated && <span>Updated {formatSecondsAgo(lastUpdated)}</span>}
+      {lastUpdated && (
+        <>
+          <span className="h-3 w-px bg-slate-200" aria-hidden="true" />
+          <span className="tabular-nums text-slate-500">
+            {formatSecondsAgo(lastUpdated)}
+          </span>
+        </>
+      )}
       <button
         type="button"
         onClick={onRefresh}
         disabled={refreshing}
-        className="flex items-center gap-1 rounded-md px-2 py-1 text-[#5B6472] transition-colors hover:bg-[#F0F2F5] disabled:opacity-50"
+        title="Refresh now"
+        aria-label="Refresh now"
+        className="ml-0.5 flex h-6 w-6 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
       >
-        <MdRefresh className={refreshing ? "animate-spin" : ""} />
+        <MdRefresh className={`text-sm ${refreshing ? "animate-spin" : ""}`} />
       </button>
     </div>
   );

@@ -1,11 +1,11 @@
 "use client";
-import { MdArrowUpward, MdArrowDownward, MdRemove } from "react-icons/md";
+import { MdTrendingUp, MdTrendingDown, MdRemove } from "react-icons/md";
 
 export default function DeltaBadge({ current, previous }) {
   if (!previous) {
     if (!current) return null;
     return (
-      <span className="inline-flex items-center gap-0.5 rounded-full bg-[#0F2C45]/10 px-1.5 py-0.5 text-[11px] font-medium text-[#0F2C45]">
+      <span className="inline-flex items-center gap-0.5 rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700 ring-1 ring-inset ring-teal-600/15">
         New
       </span>
     );
@@ -16,8 +16,8 @@ export default function DeltaBadge({ current, previous }) {
 
   if (rounded === 0) {
     return (
-      <span className="inline-flex items-center gap-0.5 rounded-full bg-[#F0F2F5] px-1.5 py-0.5 text-[11px] font-medium text-[#8791A1]">
-        <MdRemove /> 0%
+      <span className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
+        <MdRemove className="text-xs" /> 0%
       </span>
     );
   }
@@ -25,11 +25,13 @@ export default function DeltaBadge({ current, previous }) {
   const isUp = pct > 0;
   return (
     <span
-      className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-medium ${
-        isUp ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600"
+      className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${
+        isUp
+          ? "bg-emerald-50 text-emerald-700 ring-emerald-600/15"
+          : "bg-rose-50 text-rose-600 ring-rose-600/15"
       }`}
     >
-      {isUp ? <MdArrowUpward /> : <MdArrowDownward />}
+      {isUp ? <MdTrendingUp className="text-xs" /> : <MdTrendingDown className="text-xs" />}
       {rounded}%
     </span>
   );

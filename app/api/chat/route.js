@@ -8,7 +8,8 @@ import { WWURL } from "@/url/axios";
 ===================================================== */
 
 function generateSlug(text = "") {
-  return text
+  return String(text || "")
+    .trim()
     .toLowerCase()
     .replace(/[^\w\s-]/g, "")
     .replace(/\s+/g, "-")

@@ -91,7 +91,7 @@ export default function NewYearGreetingBar({ season, onCelebrate }) {
           </p>
         </div>
 
-        {/* Bottom row on mobile (centered uniform chips) / Right side on desktop */}
+        {/* Bottom row on mobile (centered uniform chips) / Right side on desktop (Dec 26–31 countdown or Jan 1–3 Cheers) */}
         <div className="flex items-center justify-center sm:justify-end gap-2 sm:gap-3 shrink-0">
           {season.isCountdown && !timeLeft.reached ? (
             <div

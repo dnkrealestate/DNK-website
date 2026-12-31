@@ -1,0 +1,233 @@
+/* Scoped modern admin theme — NEVER leaks to the public dark website. */
+
+.dnk-admin {
+  --admin-bg: #f3f5f9;
+  --admin-surface: #ffffff;
+  --admin-border: #e2e8f0;
+  --admin-border-subtle: #edf2f7;
+  --admin-text: #0f172a;
+  --admin-text-secondary: #475569;
+  --admin-text-muted: #64748b;
+  --admin-primary: #0f2c45;
+  --admin-accent: #0d9488;
+  --admin-accent-light: #14b8a6;
+  --admin-gold: #ce8745;
+  color: var(--admin-text);
+  background: var(--admin-bg);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  scroll-padding-top: 5rem;
+}
+
+/* Neutralize global dark header / header.sticky rules from app/globals.css inside admin */
+.dnk-admin header,
+.dnk-admin header.sticky {
+  position: static;
+  background: transparent;
+  width: auto;
+  z-index: auto;
+  animation: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Neutralize dark-theme global element resets from app/globals.css inside admin */
+.dnk-admin h1,
+.dnk-admin h2,
+.dnk-admin h3,
+.dnk-admin h4,
+.dnk-admin h5,
+.dnk-admin h6 {
+  color: inherit;
+  text-transform: none;
+  margin-bottom: 0;
+  line-height: 1.3;
+}
+
+.dnk-admin p {
+  color: inherit;
+  margin-bottom: 0;
+  font-size: inherit;
+}
+
+/* Neutralize dark #575769 global table borders inside admin */
+.dnk-admin table {
+  border: 0;
+  border-collapse: collapse;
+}
+.dnk-admin table td,
+.dnk-admin table th {
+  border: 0;
+}
+
+/* Preserve rich-text editor table styling inside admin */
+.dnk-admin .rich-content table {
+  border-collapse: collapse;
+}
+.dnk-admin .rich-content table td,
+.dnk-admin .rich-content table th {
+  border: 1px solid #d7dce3;
+  padding: 0.5rem;
+}
+
+/* Clean scrollbars */
+.dnk-admin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.dnk-admin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dnk-admin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.25);
+  border-radius: 9999px;
+}
+.dnk-admin-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
+}
+
+.dnk-admin-sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.dnk-admin-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dnk-admin-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+
+/* Subtle shimmer skeleton */
+@keyframes dnkShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.dnk-skeleton {
+  background: linear-gradient(90deg, #eef2f6 25%, #e2e8f0 50%, #eef2f6 75%);
+  background-size: 200% 100%;
+  animation: dnkShimmer 1.5s ease-in-out infinite;
+  border-radius: 0.5rem;
+}
+
+/* Opacity-only entrance so position:fixed children (Landing Editor, modals) are never trapped */
+@keyframes dnkFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.dnk-fade-in {
+  animation: dnkFadeIn 0.2s ease-out;
+}
+
+/* Modern pagination styling for ReactPaginate inside admin */
+.dnk-pagination {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  list-style: none;
+  padding: 0.25rem;
+  margin: 0;
+  background: #f1f5f9;
+  border-radius: 0.75rem;
+}
+.dnk-pagination li a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #475569;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+.dnk-pagination li a:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+.dnk-pagination li.dnk-page-active a {
+  background: #0f2c45;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.15);
+}
+.dnk-pagination li.disabled a {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Harmonize legacy AddPromotion form tabs/inputs without rewriting its 2500-line logic */
+.dnk-admin .dnk-legacy-form {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.dnk-admin .dnk-legacy-form input[type="text"],
+.dnk-admin .dnk-legacy-form input[type="number"],
+.dnk-admin .dnk-legacy-form input[type="url"],
+.dnk-admin .dnk-legacy-form input[type="email"],
+.dnk-admin .dnk-legacy-form select,
+.dnk-admin .dnk-legacy-form textarea {
+  border-color: #cbd5e1 !important;
+  border-radius: 0.625rem !important;
+  font-size: 0.875rem !important;
+  color: #0f172a !important;
+  background-color: #ffffff !important;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.dnk-admin .dnk-legacy-form input[type="text"]:focus,
+.dnk-admin .dnk-legacy-form input[type="number"]:focus,
+.dnk-admin .dnk-legacy-form input[type="url"]:focus,
+.dnk-admin .dnk-legacy-form input[type="email"]:focus,
+.dnk-admin .dnk-legacy-form select:focus,
+.dnk-admin .dnk-legacy-form textarea:focus {
+  outline: none !important;
+  border-color: #0d9488 !important;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14) !important;
+}
+.dnk-admin .dnk-legacy-form label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #334155;
+}
+.dnk-admin .dnk-legacy-form > div > .flex.border-b {
+  overflow-x: auto;
+  gap: 0.25rem;
+  padding-bottom: 0;
+  border-color: #e2e8f0;
+  scrollbar-width: none;
+}
+.dnk-admin .dnk-legacy-form > div > .flex.border-b::-webkit-scrollbar {
+  display: none;
+}
+.dnk-admin .dnk-legacy-form > div > .flex.border-b button {
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  border-radius: 0.5rem 0.5rem 0 0;
+  transition: all 150ms ease;
+}
+.dnk-admin .dnk-legacy-form h1 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+  margin-bottom: 1rem;
+}
+
+/* Modal backdrop polish */
+.dnk-modal-backdrop {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}

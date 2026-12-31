@@ -1,14 +1,14 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import ReactPaginate from "react-paginate";
 import { MdLocationPin } from "react-icons/md";
 import { IoSearch } from "react-icons/io5";
 import DemoImage from "@/public/assets/icons/image_demo.webp";
-import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import Link from "next/link";
 import Image from "next/image";
 import { WWURL } from "@/url/axios";
 import { getCreatedTime } from "@/utils/projectSort";
+import { getProjectBadgeState } from "@/utils/projectStatus";
+import LuxuryPagination from "@/app/components/ui/LuxuryPagination";
 
 
 export default function DeveloperProjectGridList({ projects, developerData }) {
@@ -18,7 +18,7 @@ export default function DeveloperProjectGridList({ projects, developerData }) {
   const [itemsPerPage] = useState(30);
 
   const statusValue = developerData.partnername;
-  const generateSlug = (name) => name.replace(/\s+/g, "-").toLowerCase();
+  const generateSlug = (name) => String(name || "").trim().replace(/\s+/g, "-").toLowerCase();
 
   // `projects` is already server-fetched — derived directly at render time
   // instead of mirrored into state via a post-mount effect, so the first
@@ -114,36 +114,43 @@ export default function DeveloperProjectGridList({ projects, developerData }) {
                               }}
                             />
                             {/* status tags and price */}
-                            <div className="z-10">
-                              {data.runingstatus === "newlaunch" && (
-                                <div className="card-status-tag text-[0.8rem] bg-[#B30000] text-[#ffffff] rotate-[-40deg] w-fit px-9 absolute top-8 left-[-35px]">
-                                  <h2 className="text-[0.8rem] font-normal m-0 px-1 py-1">
-                                    New Launch
-                                  </h2>
-                                </div>
-                              )}
+                            {(() => {
+                              const badge = getProjectBadgeState(data);
+                              return (
+                                <div className="z-10">
+                                  {badge.showNewLaunch && (
+                                    <div className="card-status-tag text-[0.8rem] bg-[#B30000] text-[#ffffff] rotate-[-40deg] w-fit px-9 absolute top-8 left-[-35px]">
+                                      <h2 className="text-[0.8rem] font-normal m-0 px-1 py-1">
+                                        New Launch
+                                      </h2>
+                                    </div>
+                                  )}
 
-                              <div className="bg-[#0000006b] backdrop-blur-sm border border-[#fff] rounded-full w-fit px-5 py-0 absolute top-2 right-2">
-                                <h2 className="line-clamp-1 text-[#fff] text-[0.8rem] font-normal m-0 py-1">
-                                  Under Construction
-                                </h2>
-                              </div>
+                                  {badge.constructionBadge && (
+                                    <div className="bg-[#0000006b] backdrop-blur-sm border border-[#fff] rounded-full w-fit px-5 py-0 absolute top-2 right-2">
+                                      <h2 className="line-clamp-1 text-[#fff] text-[0.8rem] font-normal m-0 py-1">
+                                        {badge.constructionBadge.label}
+                                      </h2>
+                                    </div>
+                                  )}
 
-                              {data.runingstatus === "soldout" && (
-                                <div className="card-status-tag text-[0.8rem] bg-[#FF9900] text-[#000000] rotate-[-40deg] w-fit px-12 absolute top-8 left-[-35px]">
-                                  <h2 className="text-[0.8rem] font-normal m-0 px-1 py-1">
-                                    SOLD OUT
-                                  </h2>
+                                  {badge.showSoldOut && (
+                                    <div className="card-status-tag text-[0.8rem] bg-[#FF9900] text-[#000000] rotate-[-40deg] w-fit px-12 absolute top-8 left-[-35px]">
+                                      <h2 className="text-[0.8rem] font-normal m-0 px-1 py-1">
+                                        SOLD OUT
+                                      </h2>
+                                    </div>
+                                  )}
+                                  {data.startingprice && (
+                                    <div className="bg-[#FFC700] border border-[#fff] rounded-l-full rounded-r-none w-fit px-5 py-0 absolute bottom-[-10px] right-0">
+                                      <h2 className="line-clamp-1 text-[0.8rem] font-normal m-0 px-1 py-1 text-[#000]">
+                                        Starting From: {data.startingprice}
+                                      </h2>
+                                    </div>
+                                  )}
                                 </div>
-                              )}
-                              {data.startingprice && (
-                                <div className="bg-[#FFC700] border border-[#fff] rounded-l-full rounded-r-none w-fit px-5 py-0 absolute bottom-[-10px] right-0">
-                                  <h2 className="line-clamp-1 text-[0.8rem] font-normal m-0 px-1 py-1 text-[#000]">
-                                    Starting From: {data.startingprice}
-                                  </h2>
-                                </div>
-                              )}
-                            </div>
+                              );
+                            })()}
                           </div>
 
                           <div className="p-5">
@@ -181,25 +188,15 @@ export default function DeveloperProjectGridList({ projects, developerData }) {
               ))}
         </div>
 
-        {/* Pagination */}
-        <div className="flex justify-center mt-5 pagination-block">
-          <ReactPaginate
-            className="flex text-[#fff]"
-            previousLabel={<IoIosArrowBack className="text-[1.5rem]" />}
-            nextLabel={<IoIosArrowForward className="text-[1.5rem]" />}
-            breakLabel={"..."}
-            breakClassName={"break-me"}
-            pageCount={pageCount}
-            marginPagesDisplayed={2}
-            pageRangeDisplayed={3}
-            onPageChange={handlePageClick}
-            containerClassName={"pagination"}
-            activeClassName={"active"}
-            previousClassName={"previous-button"}
-            nextClassName={"next-button"}
-            disabledClassName={"disabled"}
-          />
-        </div>
+        {/* Modern Luxury Page Navigator */}
+        <LuxuryPagination
+          currentPage={currentPage}
+          pageCount={pageCount}
+          totalItems={filteredItems.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={handlePageClick}
+          className="mt-8"
+        />
       </div>
     </div>
   );

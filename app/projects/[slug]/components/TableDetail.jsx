@@ -7,6 +7,7 @@ import { AiOutlinePercentage } from "react-icons/ai";
 import { BsCash } from "react-icons/bs";
 import { PiCalendarCheckFill } from "react-icons/pi";
 import Link from "next/link";
+import { getProjectBadgeState } from "@/utils/projectStatus";
 
 export default function TableDetail({ projectId }) {
   return (
@@ -24,28 +25,32 @@ export default function TableDetail({ projectId }) {
         </Link>
         /
         <Link
-          href={`/projects/${projectId.projectname?.toLowerCase().replace(/\s+/g, "-")}`}
+          href={`/projects/${projectId.projectname?.trim().toLowerCase().replace(/\s+/g, "-")}`}
           className="text-[#979797] hover:text-[#CE8745] pr-1"
         >
           {projectId.projectname}
         </Link>
       </div>
       <div className="flex justify-between">
-        {projectId?.runingstatus && (
-          <div className="flex">
-            <div className="bg-[#fff] px-3 py-[0.1rem] hidden md:block">
-              <p className="text-[#000] mb-0">Status</p>
+        {(() => {
+          const badge = getProjectBadgeState(projectId);
+          const statusLabel = badge.showSoldOut
+            ? "Sold Out"
+            : badge.showNewLaunch
+            ? "New Launch"
+            : badge.constructionBadge?.label || "";
+          if (!statusLabel) return null;
+          return (
+            <div className="flex">
+              <div className="bg-[#fff] px-3 py-[0.1rem] hidden md:block">
+                <p className="text-[#000] mb-0">Status</p>
+              </div>
+              <div className="px-3 py-[0.1rem] border border-[#fff]">
+                <p className="text-[#fff] mb-0 capitalize">{statusLabel}</p>
+              </div>
             </div>
-            <div className="px-3 py-[0.1rem] border border-[#fff]">
-              <p className="text-[#fff] mb-0 capitalize">
-                {projectId?.runingstatus === "newlaunch" && (
-                  <span>New Launch</span>
-                )}
-                {projectId?.runingstatus === "soldout" && <span>Sold Out</span>}
-              </p>
-            </div>
-          </div>
-        )}
+          );
+        })()}
 
         {projectId?.startingprice && (
           <div className="flex">

@@ -2,19 +2,24 @@
 
 const variants = {
   primary:
-    "bg-[#0F2C45] text-white hover:bg-[#123553] focus-visible:ring-[#0F2C45]/40",
+    "bg-[#0F2C45] text-white shadow-sm hover:bg-[#163B5B] focus-visible:ring-[#0F2C45]/35",
+  accent:
+    "bg-teal-600 text-white shadow-sm hover:bg-teal-700 focus-visible:ring-teal-500/35",
   danger:
-    "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600/40",
+    "bg-rose-600 text-white shadow-sm hover:bg-rose-700 focus-visible:ring-rose-500/35",
+  "danger-soft":
+    "bg-rose-50 text-rose-700 border border-rose-200/70 hover:bg-rose-100 focus-visible:ring-rose-500/20",
   secondary:
-    "bg-white text-[#0F2C45] border border-[#D7DCE3] hover:bg-[#F3F5F8] focus-visible:ring-[#0F2C45]/20",
+    "bg-white text-slate-700 border border-slate-200 shadow-sm hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300 focus-visible:ring-slate-400/20",
   ghost:
-    "bg-transparent text-[#4B5566] hover:bg-[#F3F5F8] focus-visible:ring-[#0F2C45]/10",
+    "bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-slate-400/20",
 };
 
 const sizes = {
-  sm: "px-3 py-1.5 text-sm",
-  md: "px-5 py-2.5 text-sm",
-  lg: "px-6 py-3 text-base",
+  xs: "px-2.5 py-1 text-xs",
+  sm: "px-3.5 py-1.5 text-xs",
+  md: "px-4 py-2 text-sm",
+  lg: "px-5 py-2.5 text-sm",
 };
 
 export default function Button({
@@ -29,11 +34,13 @@ export default function Button({
   return (
     <button
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100 ${
+        variants[variant] || variants.primary
+      } ${sizes[size] || sizes.md} ${className}`}
       {...props}
     >
       {loading && (
-        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current/30 border-t-current" />
       )}
       {children}
     </button>

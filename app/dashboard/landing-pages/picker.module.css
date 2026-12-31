@@ -5,7 +5,7 @@ button.launch.launch.launch[data-full=true] {width:auto;margin:0;background:#133
 .dialog {margin:auto;width:min(1160px,96vw);max-width:none;height:min(860px,93dvh);max-height:96dvh;background:#f1f5f6;color:#162a31;border:none;padding:0;border-radius:16px;font:14px/1.45 Arial,sans-serif}
 .dialog[open] {display:flex;flex-direction:column}
 .dialog::backdrop {background:#091b24ad;backdrop-filter:blur(4px)}
-.dialog>header,.dialog>nav,.grid>article>footer {display:flex;gap:10px;align-items:center;justify-content:space-between;padding:18px 24px;background:white}
+.dialog>header,.dialog>nav,.grid>article>footer {position:relative;z-index:auto;width:auto;animation:none;backdrop-filter:none;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:18px 24px;background:#fff}
 .dialog>header h2,.grid>article>footer h3 {margin:0;color:#152931;font:650 22px/1.35 Arial,sans-serif}
 .dialog>header small,.grid>article>footer small,.dialog>p {font:13px/1.4 Arial;color:#526770;margin:0}
 .dialog>nav {justify-content:flex-start;flex-wrap:wrap;padding-top:0;border-bottom:1px solid #dbe5e6}

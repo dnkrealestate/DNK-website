@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { MdSave, MdClose } from "react-icons/md";
 import Swal from "sweetalert2";
 import RoadshowList from "./RoadshowList";
 import { userRoadshowServices } from "@/services/roadshowService";
@@ -11,16 +12,15 @@ import { Input, Select } from "@/app/dashboard/components/ui/Field";
 import { TIMEZONE_OPTIONS } from "@/utils/timezones";
 
 const FIELDS = [
-  { name: "name", label: "Roadshow Name" },
-  { name: "hotelName", label: "Hotel Name" },
-  { name: "address", label: "Hotel Address" },
-  { name: "date", label: "Event Date Day 1" },
-  { name: "date2", label: "Event Date Day 2" },
-  { name: "place", label: "Place Name" },
+  { name: "name", label: "Roadshow Name", placeholder: "e.g. Dubai Luxury Showcase London" },
+  { name: "hotelName", label: "Hotel / Venue Name", placeholder: "e.g. Four Seasons Park Lane" },
+  { name: "address", label: "Hotel Address", placeholder: "Full venue street address" },
+  { name: "date", label: "Event Date Day 1", placeholder: "e.g. Sat 15 Mar 2025" },
+  { name: "date2", label: "Event Date Day 2", placeholder: "e.g. Sun 16 Mar 2025" },
+  { name: "place", label: "City / Slug Name", placeholder: "e.g. London" },
 ];
 
 const CreateRoadshow = (props) => {
-  const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [submit, setSubmit] = useState(false);
 
@@ -35,7 +35,6 @@ const CreateRoadshow = (props) => {
   };
 
   const [addRoadshow, setAddRoadshow] = useState(initialState);
-
   const { postRoadshow, getRoadshow, putRoadshow } = userRoadshowServices();
 
   useEffect(() => {
@@ -57,13 +56,12 @@ const CreateRoadshow = (props) => {
     const { name, value } = e.target;
     setAddRoadshow((prev) => ({
       ...prev,
-      [name]: value === "" ? null : value,
+      [name]: value,
     }));
   };
 
   const handleReset = () => {
     setAddRoadshow(initialState);
-    setErrors({});
   };
 
   const handleSubmit = async (e) => {
@@ -72,48 +70,55 @@ const CreateRoadshow = (props) => {
 
     try {
       const formdata = new FormData();
-      Object.entries(addRoadshow).forEach(([key, value]) =>
-        formdata.append(key, value)
-      );
+      Object.entries(addRoadshow).forEach(([key, value]) => {
+        if (value !== null && value !== undefined) {
+          formdata.append(key, value);
+        }
+      });
 
-      let response;
-      if (addRoadshow?.id) {
-        response = await putRoadshow(addRoadshow.id, formdata);
-      } else {
-        response = await postRoadshow(formdata);
-      }
+      const response = addRoadshow?.id
+        ? await putRoadshow(addRoadshow.id, formdata)
+        : await postRoadshow(formdata);
 
       if (response?.success) {
-        Swal.fire("Success", "Successfully added/updated", "success");
+        Swal.fire({
+          toast: true,
+          position: "top-end",
+          icon: "success",
+          title: addRoadshow?.id ? "Roadshow updated" : "Roadshow created",
+          showConfirmButton: false,
+          timer: 2500,
+        });
         handleReset();
         setSubmit((prev) => !prev);
       } else {
-        Swal.fire("Failed", "Failed to add/update roadshow", "error");
+        Swal.fire("Failed", "Failed to save roadshow.", "error");
       }
     } catch (err) {
       console.error(err);
-      Swal.fire("Failed", "Error while processing roadshow", "error");
+      Swal.fire("Failed", "Error while processing roadshow.", "error");
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
-        title="Create Roadshow"
-        description="Set up a new roadshow event, or edit an existing one from the list below."
+        eyebrow="Operations / Events"
+        title={addRoadshow?.id ? "Edit Roadshow" : "Create Roadshow"}
+        description="Configure event venue, dates, public registration link slug, and live scoreboard timezone."
       />
 
-      <Card className="p-5 sm:p-6">
-        <form onSubmit={handleSubmit} encType="multipart/form-data">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <Card className="p-6">
+        <form onSubmit={handleSubmit} encType="multipart/form-data" className="space-y-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FIELDS.map((field) => (
               <Input
                 key={field.name}
                 label={field.label}
                 name={field.name}
-                placeholder={field.label}
+                placeholder={field.placeholder}
                 value={addRoadshow[field.name] || ""}
                 onChange={handleChange}
               />
@@ -124,6 +129,7 @@ const CreateRoadshow = (props) => {
               name="timezone"
               value={addRoadshow.timezone || ""}
               onChange={handleChange}
+              hint="Powers the live venue clock on /live/[slug]"
             >
               <option value="">Select timezone</option>
               {TIMEZONE_OPTIONS.map((tz) => (
@@ -134,26 +140,25 @@ const CreateRoadshow = (props) => {
             </Select>
           </div>
 
-          <div className="mt-5 flex items-center gap-3">
-            <Button type="submit" loading={saving}>
-              {addRoadshow?.id ? "Update Roadshow" : "Create Roadshow"}
-            </Button>
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
             {addRoadshow?.id && (
               <Button type="button" variant="secondary" onClick={handleReset}>
-                Cancel edit
+                <MdClose className="text-base" /> Cancel Edit
               </Button>
             )}
+            <Button type="submit" variant="accent" loading={saving}>
+              <MdSave className="text-base" />
+              {addRoadshow?.id ? "Update Roadshow" : "Create Roadshow"}
+            </Button>
           </div>
         </form>
       </Card>
 
-      <div className="mt-6">
-        <RoadshowList
-          addRoadshow={addRoadshow}
-          setAddRoadshow={setAddRoadshow}
-          submit={submit}
-        />
-      </div>
+      <RoadshowList
+        addRoadshow={addRoadshow}
+        setAddRoadshow={setAddRoadshow}
+        submit={submit}
+      />
     </div>
   );
 };

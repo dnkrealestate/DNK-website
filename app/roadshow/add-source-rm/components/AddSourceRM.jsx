@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { MdSave, MdClose } from "react-icons/md";
 import Swal from "sweetalert2";
 import { userRoadshowServices } from "@/services/roadshowService";
 import SourceRMList from "./SourceRMList";
@@ -14,11 +15,7 @@ const AddSourceRM = (props) => {
   const [saving, setSaving] = useState(false);
   const [submit, setSubmit] = useState(false);
 
-  const initialState = {
-    name: "",
-    email: "",
-  };
-
+  const initialState = { name: "", email: "" };
   const [addSourceRM, setAddSourceRM] = useState(initialState);
 
   const { postSourceRM, getSourceRM, updateSourceRM } = userRoadshowServices();
@@ -34,16 +31,14 @@ const AddSourceRM = (props) => {
       const response = await getSourceRM(id);
       setAddSourceRM({ ...response.data });
     } catch (err) {
-      console.error("Failed to fetch roadshow details:", err);
+      console.error("Failed to fetch source RM details:", err);
     }
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setAddSourceRM((prev) => ({
-      ...prev,
-      [name]: value === "" ? null : value,
-    }));
+    setAddSourceRM((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
   const handleReset = () => {
@@ -52,18 +47,13 @@ const AddSourceRM = (props) => {
   };
 
   const validate = () => {
-    let newErrors = {};
-
-    if (!addSourceRM.name) {
-      newErrors.name = "Name is required";
-    }
-
-    if (!addSourceRM.email) {
+    const newErrors = {};
+    if (!addSourceRM.name?.trim()) newErrors.name = "Name is required";
+    if (!addSourceRM.email?.trim()) {
       newErrors.email = "Email is required";
-    } else if (!/^\S+@\S+\.\S+$/.test(addSourceRM.email)) {
-      newErrors.email = "Invalid email format";
+    } else if (!/^\S+@\S+\.\S+$/.test(addSourceRM.email.trim())) {
+      newErrors.email = "Enter a valid email address";
     }
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -75,85 +65,88 @@ const AddSourceRM = (props) => {
     setSaving(true);
     try {
       const formdata = new FormData();
-      Object.entries(addSourceRM).forEach(([key, value]) =>
-        formdata.append(key, value)
-      );
+      Object.entries(addSourceRM).forEach(([key, value]) => {
+        if (value !== null && value !== undefined) formdata.append(key, value);
+      });
 
-      let response;
-      if (addSourceRM?.id) {
-        response = await updateSourceRM(addSourceRM.id, formdata);
-      } else {
-        response = await postSourceRM(formdata);
-      }
+      const response = addSourceRM?.id
+        ? await updateSourceRM(addSourceRM.id, formdata)
+        : await postSourceRM(formdata);
 
       if (response?.success) {
-        Swal.fire("Success", "Successfully added/updated", "success");
+        Swal.fire({
+          toast: true,
+          position: "top-end",
+          icon: "success",
+          title: addSourceRM?.id ? "Source RM updated" : "Source RM added",
+          showConfirmButton: false,
+          timer: 2500,
+        });
         handleReset();
         setSubmit((prev) => !prev);
       } else {
-        Swal.fire("Failed", "Failed to add/update sourceRM", "error");
+        Swal.fire("Failed", "Failed to save source RM.", "error");
       }
     } catch (err) {
       console.error(err);
-      Swal.fire("Failed", "Error while processing sourceRM", "error");
+      Swal.fire("Failed", "Error while processing source RM.", "error");
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
-        title="Add Source RM"
-        description="Manage the relationship managers who can be credited as a lead source."
+        eyebrow="Operations / Attribution"
+        title={addSourceRM?.id ? "Edit Source RM" : "Source RMs"}
+        description="Manage relationship managers who can be credited as lead sources at events."
       />
 
-      <Card className="p-5 sm:p-6">
-        <form onSubmit={handleSubmit} encType="multipart/form-data">
+      <Card className="p-6">
+        <form onSubmit={handleSubmit} encType="multipart/form-data" className="space-y-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Input
               label="Source RM Name"
               required
               name="name"
-              placeholder="Source RM Name"
+              placeholder="e.g. Sarah Ahmed"
               value={addSourceRM.name || ""}
               onChange={handleChange}
+              error={errors.name}
             />
-            {errors.name && <p className="-mt-3 text-xs text-red-500">{errors.name}</p>}
 
             <Input
-              label="Email"
+              label="Email Address"
               required
               name="email"
               type="email"
-              placeholder="Email"
-              type="email"
+              placeholder="sarah@dnkre.com"
               value={addSourceRM.email || ""}
               onChange={handleChange}
+              error={errors.email}
             />
-            {errors.email && <p className="-mt-3 text-xs text-red-500">{errors.email}</p>}
           </div>
 
-          <div className="mt-5 flex items-center gap-3">
-            <Button type="submit" loading={saving}>
-              {addSourceRM?.id ? "Update" : "Add Source RM"}
-            </Button>
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
             {addSourceRM?.id && (
               <Button type="button" variant="secondary" onClick={handleReset}>
-                Cancel edit
+                <MdClose className="text-base" /> Cancel Edit
               </Button>
             )}
+            <Button type="submit" variant="accent" loading={saving}>
+              <MdSave className="text-base" />
+              {addSourceRM?.id ? "Update Source RM" : "Add Source RM"}
+            </Button>
           </div>
         </form>
       </Card>
 
-      <div className="mt-6">
-        <SourceRMList
-          addSourceRM={addSourceRM}
-          setAddSourceRM={setAddSourceRM}
-          submit={submit}
-        />
-      </div>
+      <SourceRMList
+        addSourceRM={addSourceRM}
+        setAddSourceRM={setAddSourceRM}
+        submit={submit}
+      />
     </div>
   );
 };

@@ -14,6 +14,10 @@ export const useProjectServices = () => {
         })
         return response.data
     }
+    const patchProjectQuickStatus = async (id, payload) => {
+        const response = await axiosPrivate.patch('/task/quick-status/' + id, payload)
+        return response.data
+    }
     const getProjectListR = async () => {
         const response = await axiosPrivate.get('/task/get-task')
         return response.data
@@ -149,6 +153,7 @@ export const useProjectServices = () => {
     return {
         postProjectList,
         putProjectList,
+        patchProjectQuickStatus,
         deleteProjectList,
         postAdImage,
         putAd,

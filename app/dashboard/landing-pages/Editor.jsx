@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from "react";
+import {createPortal} from "react-dom";
 import {MdArrowBack,MdArrowDownward,MdArrowUpward,MdContentCopy,MdDeleteOutline,MdDragIndicator,MdVisibility,MdVisibilityOff,MdUndo,MdRedo} from "react-icons/md";
 import api from "@/url/axios";
 import ElementDialog from "./ElementDialog";
@@ -50,6 +51,13 @@ export default function Editor({record,close}){
   const panel=useRef(null);
   useEffect(()=>{panel.current?.scrollTo(0,0)},[tab,id]);
   const [popup,setPopup]=useState(null);
+  const [mounted,setMounted]=useState(false);
+  useEffect(()=>{
+    setMounted(true);
+    const prevOverflow=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    return ()=>{document.body.style.overflow=prevOverflow};
+  },[]);
   const page=popup?.draft||history.now;
   function editElement(target,draft=history.now){
     setPopup({target,draft});
@@ -222,7 +230,7 @@ export default function Editor({record,close}){
     }catch(e){setError(e.response?.data?.message||"Save failed. Check login and backend connection. Your edits are still open.")}
     finally{setBusy(false)}
   }
-  return <div className={s.studio}>
+  const editorUi=<div className={s.studio}>
     <div className={s.editor} inert={busy} onDragEnd={endDrag} data-dragging={dragging}>
       <div className={s.bar}>
         <button title="Back to pages" onClick={()=>{if(!dirty||confirm("Leave without saving your changes?"))close()}}><MdArrowBack/></button>
@@ -294,5 +302,6 @@ export default function Editor({record,close}){
     </div>
     {popup&&<ElementDialog page={page} target={popup.target} update={draft=>setPopup({...popup,draft})} finish={finish}/>}
     {busy&&<div role="status" className={s.busy}>Saving changes…</div>}
-  </div>
+  </div>;
+  return mounted?createPortal(editorUi,document.body):null;
 }

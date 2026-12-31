@@ -1,23 +1,25 @@
 // Annual looping New Year theme schedule in Dubai time (GST, Asia/Dubai, UTC+4).
-// Active window every year:
-//   - Dec 20 00:00:00 – Dec 31 23:59:59 GST: Countdown to (year + 1), snowfall + sparkle button
+// Active window every year (starts right after Christmas, Dec 25):
+//   - Dec 26 00:00:00 – Dec 31 23:59:59 GST: Countdown to (year + 1), snowfall + sparkle button
 //   - Jan 01 00:00:00 – Jan 01 23:59:59 GST: New Year's Day — continuous 24h sparkle bursts
 //   - Jan 02 00:00:00 – Jan 03 23:59:59 GST: Post-New Year calm celebration + snowfall
-//   - Jan 04 00:00:00 – Dec 19 23:59:59 GST: OFF completely (nothing rendered)
+//   - Jan 04 00:00:00 – Dec 25 23:59:59 GST: OFF completely (nothing rendered)
 //
 // Preview flags (work year-round):
 //   - ?nydemo=1         -> Preview New Year's Day (Jan 1) full sparkle burst + greeting
-//   - ?nydemo=countdown -> Preview Dec 20–31 countdown state
+//   - ?nydemo=countdown -> Preview Dec 26–31 countdown state
 
 export const SEASON_START_MONTH = 12; // December
-export const SEASON_START_DAY = 20; // Dec 20
+export const SEASON_START_DAY = 26; // Starts Dec 26 00:00 GST (after Christmas Dec 25)
 export const SEASON_END_MONTH = 1; // January
 export const SEASON_END_DAY = 3; // Active through end of Jan 3 (3 days: Jan 1, 2, 3); OFF Jan 4 00:00 GST
 export const DUBAI_TZ = "Asia/Dubai";
 
-export function getDubaiDateParts(date = new Date()) {
-  try {
-    const parts = new Intl.DateTimeFormat("en-US", {
+let dubaiDateFormatter = null;
+
+function getDubaiDateFormatter() {
+  if (!dubaiDateFormatter) {
+    dubaiDateFormatter = new Intl.DateTimeFormat("en-US", {
       timeZone: DUBAI_TZ,
       year: "numeric",
       month: "numeric",
@@ -26,7 +28,14 @@ export function getDubaiDateParts(date = new Date()) {
       minute: "numeric",
       second: "numeric",
       hour12: false,
-    }).formatToParts(date);
+    });
+  }
+  return dubaiDateFormatter;
+}
+
+export function getDubaiDateParts(date = new Date()) {
+  try {
+    const parts = getDubaiDateFormatter().formatToParts(date);
 
     const pick = (type) => Number(parts.find((p) => p.type === type)?.value || 0);
     return {
@@ -72,7 +81,7 @@ export function getNewYearSeasonState(date = new Date(), search = "") {
     };
   }
 
-  // Preview mode: simulate Dec 20–31 countdown
+  // Preview mode: simulate Dec 26–31 countdown
   if (demoParam === "countdown") {
     const targetYear = month === 12 ? year + 1 : year + 1;
     const simulatedTargetMs =
@@ -90,7 +99,7 @@ export function getNewYearSeasonState(date = new Date(), search = "") {
     };
   }
 
-  // Dec 20–31 -> countdown to upcoming year (year + 1)
+  // Dec 26–31 -> countdown to upcoming year (year + 1)
   if (month === SEASON_START_MONTH && day >= SEASON_START_DAY) {
     const targetYear = year + 1;
     return {
@@ -130,7 +139,7 @@ export function getNewYearSeasonState(date = new Date(), search = "") {
     };
   }
 
-  // Jan 4 – Dec 19 -> theme completely OFF
+  // Jan 4 – Dec 25 -> theme completely OFF
   return {
     active: false,
     year: year + 1,

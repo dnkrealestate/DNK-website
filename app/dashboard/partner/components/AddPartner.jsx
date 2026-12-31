@@ -1,11 +1,17 @@
 "use client";
 
 import React, { Suspense, useEffect, useState } from "react";
+import { MdSave, MdClear } from "react-icons/md";
 import addLogo from "@/public/assets/icons/addlogo.webp";
 import { userPartnerServices } from "@/services/partnerServices";
 import Swal from "sweetalert2";
 import ViewPartner from "./ViewPartner";
 import { WWURL } from "@/url/axios";
+import PageHeader from "../../components/ui/PageHeader";
+import Card from "../../components/ui/Card";
+import Button from "../../components/ui/Button";
+import ImageDropzone from "../../components/ui/ImageDropzone";
+import { Input, Textarea } from "../../components/ui/Field";
 
 const AddPartner = (props) => {
   const initialState = {
@@ -17,7 +23,7 @@ const AddPartner = (props) => {
   const [addPartner, setAddPartner] = useState(initialState);
   const [imageUrl, setImageUrl] = useState({ image: null });
   const [submit, setSubmit] = useState(false);
-  const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const { postPartner, getPartnerR, putPartner } = userPartnerServices();
 
@@ -31,8 +37,7 @@ const AddPartner = (props) => {
     try {
       const response = await getPartnerR(id);
       const partnerData = response.data;
-
-      setAddPartner(partnerData); 
+      setAddPartner(partnerData);
       setImageUrl({
         image: partnerData.imageUrl ? WWURL + partnerData.imageUrl : null,
       });
@@ -48,65 +53,71 @@ const AddPartner = (props) => {
 
   const handleFileInput = (e) => {
     const field = e.target.name;
-    const file = e.target.files[0];
-
+    const file = e.target.files?.[0];
+    if (!file) return;
     setAddPartner((prev) => ({ ...prev, [field]: file }));
-   setImageUrl((prev) => ({
-     ...prev,
-     [field]: file ? window.URL.createObjectURL(file) : prev[field],
-   }));
+    setImageUrl((prev) => ({
+      ...prev,
+      [field]: window.URL.createObjectURL(file),
+    }));
   };
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!addPartner.partnername?.trim()) {
+      Swal.fire("Missing name", "Please enter the developer name.", "warning");
+      return;
+    }
 
-  try {
-    const submitData = {
-      ...addPartner,
-      partnername: addPartner.partnername?.replace(/\s+/g, "-"),
-    };
+    setSaving(true);
+    try {
+      const submitData = {
+        ...addPartner,
+        partnername: addPartner.partnername?.replace(/\s+/g, "-"),
+      };
 
-    const formdata = new FormData();
-
-    // Append all fields
-    for (const [key, value] of Object.entries(submitData)) {
-      if (value instanceof File) {
-        formdata.append(key, value);
-      } else if (typeof value === "string") {
-        formdata.append(key, value);
+      const formdata = new FormData();
+      for (const [key, value] of Object.entries(submitData)) {
+        if (value instanceof File || typeof value === "string") {
+          formdata.append(key, value);
+        }
       }
-    }
 
-    let response;
-
-    if (addPartner.id) {
-      // Update partner
-      response = await putPartner(addPartner.id, formdata);
-    } else {
-      // Create new partner
-      if (!submitData.image || !(submitData.image instanceof File)) {
-        Swal.fire("Failed", "Please upload a partner logo!", "error");
-        return;
+      let response;
+      if (addPartner.id) {
+        response = await putPartner(addPartner.id, formdata);
+      } else {
+        if (!submitData.image || !(submitData.image instanceof File)) {
+          Swal.fire("Missing logo", "Please upload a partner logo.", "warning");
+          setSaving(false);
+          return;
+        }
+        response = await postPartner(formdata);
       }
-      response = await postPartner(formdata);
+
+      if (response.success) {
+        Swal.fire({
+          toast: true,
+          position: "top-end",
+          icon: "success",
+          title: addPartner.id ? "Developer updated" : "Developer added",
+          showConfirmButton: false,
+          timer: 2500,
+        });
+        const editId = addPartner.id;
+        handleReset();
+        setSubmit((s) => !s);
+        if (editId && props.mode === "update") fetchPartner(editId);
+      } else {
+        Swal.fire("Failed", "Failed to save developer.", "error");
+      }
+    } catch (err) {
+      console.error(err);
+      Swal.fire("Error", err?.response?.data?.message || "Failed to submit developer details.", "error");
+    } finally {
+      setSaving(false);
     }
-
-    if (response.success) {
-      Swal.fire("Success", "Partner added/updated successfully", "success");
-      handleReset();
-      setMessage("Please refresh the page");
-      setSubmit(!submit);
-      if (addPartner.id) fetchPartner(addPartner.id);
-    } else {
-      Swal.fire("Failed", "Failed to add/update partner", "error");
-    }
-  } catch (err) {
-    console.error(err);
-    Swal.fire("Error", "Failed to submit partner details", "error");
-  }
-};
-
-
+  };
 
   const handleReset = () => {
     setAddPartner(initialState);
@@ -114,62 +125,66 @@ const handleSubmit = async (e) => {
   };
 
   return (
-    <div className="text-[#000]">
-      <div>
-        <h1 className="text-black font-semibold mb-4">Add Partner</h1>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="People / Partners"
+        title={addPartner.id ? "Edit Developer" : "Developers & Partners"}
+        description="Manage partner developer logos, slugs, and landing descriptions."
+      />
 
-      <form method="POST" encType="multipart/form-data" onSubmit={handleSubmit}>
-        <div className="mb-4">
-          <label className="block mb-1">Developer Name</label>
-          <input
-            placeholder="Developer Name"
-            type="text"
-            name="partnername"
-            onChange={handleChange}
-            value={addPartner.partnername || ""}
-            className="w-full border border-black p-2 rounded mb-3"
-          />
-
-          <label htmlFor="image" className="block">
-            <img
-              className="m-3 w-[200px] h-[70px] bg-black object-contain"
-              src={imageUrl?.image || addLogo.src}
-              alt="partner logo"
+      <Card className="p-6">
+        <form method="POST" encType="multipart/form-data" onSubmit={handleSubmit} className="space-y-5">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            <ImageDropzone
+              id="image"
+              name="image"
+              label="Developer Logo"
+              src={imageUrl?.image || addLogo}
+              alt="Partner logo"
+              onChange={handleFileInput}
+              aspectClass="h-40 w-full"
+              imgClassName="object-contain p-4"
+              darkBg
+              hint="PNG/WebP with transparent background works best"
             />
-          </label>
+            <div className="space-y-4 md:col-span-2">
+              <Input
+                label="Developer Name"
+                name="partnername"
+                required
+                value={addPartner.partnername || ""}
+                onChange={handleChange}
+                placeholder="e.g. Emaar Properties"
+                hint="Spaces are automatically converted to hyphens in the URL slug."
+              />
+              <Textarea
+                label="Developer Description"
+                name="partnerdescription"
+                rows={4}
+                value={addPartner.partnerdescription || ""}
+                onChange={handleChange}
+                placeholder="Short overview shown on the developer landing page..."
+              />
+            </div>
+          </div>
 
-          <input
-            type="file"
-            className="hidden"
-            name="image"
-            onChange={handleFileInput}
-            id="image"
-          />
-          <label className="block mb-1">Developer Description</label>
-          <textarea
-            placeholder="Developer Description"
-            name="partnerdescription"
-            onChange={handleChange}
-            value={addPartner.partnerdescription || ""}
-            className="w-full border border-black p-2 rounded mb-3"
-          />
-        </div>
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
+            <Button type="button" variant="secondary" onClick={handleReset}>
+              <MdClear className="text-base" /> Clear
+            </Button>
+            <Button type="submit" variant="accent" loading={saving}>
+              <MdSave className="text-base" />
+              {addPartner.id ? "Update Developer" : "Add Developer"}
+            </Button>
+          </div>
+        </form>
+      </Card>
 
-        <button
-          type="submit"
-          className="bg-[#00A3FF] hover:bg-[#6A9F43] px-10 py-2 rounded-md text-white"
-        >
-          {addPartner.id ? "Update" : "Submit"}
-        </button>
-        {message && <p className="mt-3 text-sm text-green-700">{message}</p>}
-      </form>
-
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense fallback={null}>
         <ViewPartner
           addPartner={addPartner}
           setAddPartner={setAddPartner}
-          setImageUrl={setImageUrl} 
+          setImageUrl={setImageUrl}
           submit={submit}
           params={props.params || "active"}
         />

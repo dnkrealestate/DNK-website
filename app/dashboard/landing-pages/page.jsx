@@ -37,8 +37,8 @@ export default function Pages(){
   if(record)return <Editor record={record} close={()=>{setRecord(null);refresh()}}/>;
   return <div className={s.studio}>
     <div className={s.heading}>
-      <div><small>CONTENT / CAMPAIGNS</small><h1>Landing pages</h1></div>
-      <button className={s.primary} onClick={()=>setRecord({draft:forestTemplate()})}>+ New landing page</button>
+      <div><small>CONTENT / CAMPAIGNS</small><h1>Landing Pages</h1></div>
+      <button type="button" className={s.primary} onClick={()=>setRecord({draft:forestTemplate()})}>+ New landing page</button>
     </div>
     <div className={s.tools}>
       <SectionPicker full insert={draft=>setRecord({draft})}/>

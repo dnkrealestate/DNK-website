@@ -1,16 +1,21 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
+import { MdSave } from "react-icons/md";
 import AdPoster from "@/public/assets/icons/adposter.webp";
 import Swal from "sweetalert2";
 import { useProjectServices } from "@/services/projectServices";
-import { URL as WWURL } from "@/url/axios";
+import { WWURL } from "@/url/axios";
+import PageHeader from "../../components/ui/PageHeader";
+import Card from "../../components/ui/Card";
+import Button from "../../components/ui/Button";
+import ImageDropzone from "../../components/ui/ImageDropzone";
 
 const AddAdImage = () => {
   const [adPoster, setAdPoster] = useState({ image: null });
   const [adId, setAdId] = useState(null);
-  const [imageUrl, setImageUrl] = useState({ image: AdPoster });
+  const [preview, setPreview] = useState(null);
+  const [saving, setSaving] = useState(false);
 
   const { getAdR, putAd, postAdImage } = useProjectServices();
 
@@ -25,6 +30,7 @@ const AddAdImage = () => {
         const adData = response.data[0];
         setAdPoster({ image: adData.image });
         setAdId(adData._id);
+        setPreview(null);
       }
     } catch (err) {
       console.error("Failed to fetch ad image:", err);
@@ -32,92 +38,80 @@ const AddAdImage = () => {
   };
 
   const handleFileInput = (e) => {
-    const field = e.target.name;
-    const file = e.target.files[0];
-    setAdPoster((prev) => ({ ...prev, [field]: file }));
-    setImageUrl((prev) => ({
-      ...prev,
-      [field]: file ? window.URL.createObjectURL(file) : prev[field],
-    }));
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAdPoster({ image: file });
+    setPreview(window.URL.createObjectURL(file));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!(adPoster.image instanceof File)) {
+      Swal.fire("Select an image", "Please choose a new advertisement image first.", "warning");
+      return;
+    }
 
+    setSaving(true);
     try {
-      if (!(adPoster.image instanceof File)) {
-        Swal.fire("Failed", "Please upload a valid image!", "error");
-        return;
-      }
-
       const formData = new FormData();
       formData.append("image", adPoster.image);
 
-      let response;
-      if (adId) {
-        response = await putAd(adId, formData);
-      } else {
-        response = await postAdImage(formData);
-      }
-
+      const response = adId ? await putAd(adId, formData) : await postAdImage(formData);
       if (response.success) {
-        Swal.fire("Success", "Advertisement updated successfully!", "success");
+        Swal.fire({
+          toast: true,
+          position: "top-end",
+          icon: "success",
+          title: "Advertisement updated",
+          showConfirmButton: false,
+          timer: 2500,
+        });
         fetchAd();
       } else {
         Swal.fire("Failed", "Update failed", "error");
       }
     } catch (err) {
-      Swal.fire(
-        "Failed",
-        err?.response?.data?.message || "Error updating ad image",
-        "error"
-      );
+      Swal.fire("Failed", err?.response?.data?.message || "Error updating ad image", "error");
+    } finally {
+      setSaving(false);
     }
   };
 
+  const imgSrc =
+    preview ||
+    (typeof adPoster.image === "string" && adPoster.image
+      ? `${WWURL}${adPoster.image}`
+      : AdPoster);
+
   return (
-    <div className="p-4">
-      <h1 className="text-black font-semibold text-lg mb-4">
-        {adId ? "Update" : "Add"} Advertisement Image
-      </h1>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Content / Campaigns"
+        title={adId ? "Pop-up Advertisement" : "Add Advertisement"}
+        description="Upload the promotional poster displayed inside website lead pop-up modals."
+      />
 
-      <form
-        onSubmit={handleSubmit}
-        encType="multipart/form-data"
-        className="flex flex-col items-start"
-      >
-        <label htmlFor="image" className="cursor-pointer">
-          <Image
-            src={
-              imageUrl?.image && typeof imageUrl.image === "string"
-                ? imageUrl.image
-                : adPoster.image
-                ? `${WWURL}${adPoster.image}`
-                : AdPoster
-            }
-            alt="Advertisement"
-            width={400}
-            height={400}
-            className="rounded border object-cover"
+      <Card className="max-w-xl p-6">
+        <form onSubmit={handleSubmit} encType="multipart/form-data" className="space-y-5">
+          <ImageDropzone
+            id="image"
+            name="image"
+            label="Advertisement Poster"
+            src={imgSrc}
+            alt="Advertisement preview"
+            onChange={handleFileInput}
+            aspectClass="h-80 w-full"
+            imgClassName="object-contain p-2"
+            hint="Click to upload a square or portrait poster (WebP/PNG/JPG)."
           />
-        </label>
-
-        <input
-          type="file"
-          name="image"
-          id="image"
-          className="hidden"
-          accept="image/*"
-          onChange={handleFileInput}
-        />
-
-        <button
-          type="submit"
-          className="bg-blue-500 hover:bg-green-600 text-white px-10 py-2 mt-6 rounded"
-        >
-          {adId ? "Update" : "Submit"}
-        </button>
-      </form>
+          <div className="flex justify-end border-t border-slate-100 pt-4">
+            <Button type="submit" variant="accent" loading={saving}>
+              <MdSave className="text-base" />
+              {adId ? "Save Changes" : "Upload Ad"}
+            </Button>
+          </div>
+        </form>
+      </Card>
     </div>
   );
 };

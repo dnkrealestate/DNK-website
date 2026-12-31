@@ -7,8 +7,11 @@ import ProjectDetailClient from './components/ProjectDetailClient';
 import { getCreatedTime } from '@/utils/projectSort';
 
 // Utility function to generate slug
+// Must match the card/search slug (ProjectCard, HomeMegaSearch): trim first,
+// so names saved with stray spaces (e.g. " Golf Trails at Emaar South")
+// still resolve instead of becoming "-golf-trails-...".
 function generateSlug(name) {
-  return name.replace(/\s+/g, '-').toLowerCase();
+  return String(name || '').trim().replace(/\s+/g, '-').toLowerCase();
 }
 
 // Get day number of the year (1–366)
@@ -66,6 +69,7 @@ export async function generateMetadata({ params }) {
   if (!project || !project.data) {
     return { title: 'Project Not Found' };
   }
+  project.data.projectname = String(project.data.projectname || '').trim();
 
   const {
     projectname,
@@ -232,7 +236,13 @@ function buildItemPageSchema({ title, about, keywordsStr, canonicalUrl, thumbnai
     mainEntity: {
       "@type": "WebPage",
       name: title,
-      description: about,
+      // Plain-text summary: `about` is rich HTML and can be long.
+      description: String(about || "")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/&nbsp;/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 300),
       keywords: keywordsStr,
       url: canonicalUrl,
       image: thumbnailUrl,
@@ -304,7 +314,10 @@ export default async function ProjectDetail({ params }) {
       return <div>Error: Project not found</div>;
     }
 
-    projectData = project.data;
+    projectData = {
+      ...project.data,
+      projectname: String(project.data.projectname || '').trim(),
+    };
     projects = projectsData;
 
     if (team && Array.isArray(team)) {

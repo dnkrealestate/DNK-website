@@ -1,11 +1,16 @@
 "use client";
 
 import React, { Suspense, useEffect, useState } from "react";
-import Image from "next/image";
+import { MdSave, MdClear } from "react-icons/md";
 import avatar from "@/public/assets/icons/avatar.webp";
 import { userReviewServices } from "@/services/reviewServices";
 import Swal from "sweetalert2";
 import ViewReview from "./ViewReview";
+import PageHeader from "../../components/ui/PageHeader";
+import Card from "../../components/ui/Card";
+import Button from "../../components/ui/Button";
+import ImageDropzone from "../../components/ui/ImageDropzone";
+import { Input, Textarea } from "../../components/ui/Field";
 
 const ReviewAdd = (props) => {
   const initialState = {
@@ -17,6 +22,7 @@ const ReviewAdd = (props) => {
   const [addReview, setAddReview] = useState(initialState);
   const [imageUrl, setImageUrl] = useState({ image: null });
   const [submit, setSubmit] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const { postReview, getReviewR, putReview } = userReviewServices();
 
@@ -41,36 +47,36 @@ const ReviewAdd = (props) => {
   };
 
   const handleChange = (e) => {
-    setAddReview({
-      ...addReview,
-      [e.target.name]: e.target.value || null,
-    });
+    setAddReview((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
   };
 
   const handleFileInput = (e) => {
     const field = e.target.name;
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
+    if (!file) return;
     setAddReview((prev) => ({ ...prev, [field]: file }));
-
-    if (file) {
-      setImageUrl((prev) => ({
-        ...prev,
-        [field]: window.URL.createObjectURL(file),
-      }));
-    }
+    setImageUrl((prev) => ({
+      ...prev,
+      [field]: window.URL.createObjectURL(file),
+    }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!addReview.name?.trim() || !addReview.message?.trim()) {
+      Swal.fire("Missing fields", "Please enter both author name and review message.", "warning");
+      return;
+    }
 
+    setSaving(true);
     try {
       const formdata = new FormData();
       for (const [key, value] of Object.entries(addReview)) {
         if (value instanceof File || typeof value === "string") {
           formdata.append(key, value);
-        } else {
-          Swal.fire("Failed", "Please provide all required fields!", "error");
-          return;
         }
       }
 
@@ -82,15 +88,24 @@ const ReviewAdd = (props) => {
       }
 
       if (response.success) {
-        Swal.fire("Success", "Review added/updated successfully!", "success");
+        Swal.fire({
+          toast: true,
+          position: "top-end",
+          icon: "success",
+          title: addReview.id ? "Review updated" : "Review added",
+          showConfirmButton: false,
+          timer: 2500,
+        });
         handleReset();
-        setSubmit(!submit);
+        setSubmit((s) => !s);
         if (props.user_id) fetchReview(props.user_id);
       } else {
-        Swal.fire("Failed", "Operation failed", "error");
+        Swal.fire("Failed", "Could not save review.", "error");
       }
     } catch (err) {
-      Swal.fire("Failed", "Error submitting review", "error");
+      Swal.fire("Failed", err?.response?.data?.message || "Error submitting review.", "error");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -100,74 +115,60 @@ const ReviewAdd = (props) => {
   };
 
   return (
-    <div className="p-4 text-[#000]">
-      <h1 className="text-black font-semibold text-lg mb-4">Add Review</h1>
-      <form
-        onSubmit={handleSubmit}
-        encType="multipart/form-data"
-        className="space-y-6"
-      >
-        <div className="mb-4">
-          <label htmlFor="image" className="cursor-pointer inline-block">
-            <Image
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="People / Testimonials"
+        title={addReview.id ? "Edit Review" : "Client Reviews"}
+        description="Add and curate verified client testimonials shown across the website."
+      />
+
+      <Card className="p-6">
+        <form onSubmit={handleSubmit} encType="multipart/form-data" className="space-y-5">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-[120px_1fr]">
+            <ImageDropzone
+              id="image"
+              name="image"
+              label="Avatar"
               src={imageUrl.image || avatar}
-              alt="user-icon"
-              width={80}
-              height={80}
-              className="rounded-full"
+              alt="Client avatar"
+              onChange={handleFileInput}
+              aspectClass="h-28 w-28 rounded-full"
+              imgClassName="object-cover"
             />
-          </label>
-          <input
-            type="file"
-            name="image"
-            id="image"
-            className="hidden"
-            onChange={handleFileInput}
-            accept="image/*"
-          />
-        </div>
+            <div className="space-y-4">
+              <Input
+                label="Author Name"
+                name="name"
+                required
+                value={addReview.name || ""}
+                onChange={handleChange}
+                placeholder="e.g. Sarah Al Mansoori"
+              />
+              <Textarea
+                label="Testimonial Message"
+                name="message"
+                required
+                rows={4}
+                value={addReview.message || ""}
+                onChange={handleChange}
+                placeholder="Share the client's experience..."
+              />
+            </div>
+          </div>
 
-        <div>
-          <label htmlFor="name">Author Name</label>
-          <input
-            type="text"
-            name="name"
-            value={addReview.name || ""}
-            onChange={handleChange}
-            placeholder="Author Name"
-            className="w-full border border-black p-2 rounded mb-4"
-          />
-        </div>
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
+            <Button type="button" variant="secondary" onClick={handleReset}>
+              <MdClear className="text-base" /> Clear
+            </Button>
+            <Button type="submit" variant="accent" loading={saving}>
+              <MdSave className="text-base" />
+              {addReview.id ? "Update Review" : "Add Review"}
+            </Button>
+          </div>
+        </form>
+      </Card>
 
-        <div>
-          <label htmlFor="message">Message</label>
-          <textarea
-            name="message"
-            value={addReview.message || ""}
-            onChange={handleChange}
-            placeholder="Message"
-            rows={5}
-            className="w-full border border-black p-2 rounded"
-          />
-        </div>
-
-        <div className="flex justify-end gap-4">
-          <button
-            type="button"
-            onClick={handleReset}
-            className="bg-blue-500 hover:bg-green-600 px-10 py-2 text-white rounded"
-          >
-            Clear
-          </button>
-          <button
-            type="submit"
-            className="bg-blue-500 hover:bg-green-600 px-10 py-2 text-white rounded"
-          >
-            {addReview.id ? "Update" : "Submit"}
-          </button>
-        </div>
-      </form>
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense fallback={null}>
         <ViewReview {...{ addReview, setAddReview, submit }} />
       </Suspense>
     </div>

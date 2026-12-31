@@ -5,7 +5,7 @@ import { getNewYearSeasonState } from "./newYearSchedule";
 
 // Subtle winter-midnight aurora, twinkling gold stars & soft snowdrift crest
 // layered cleanly over the hero background and BELOW hero headline/CTA (z-10).
-// Automatically hides outside the annual New Year season (Jan 4 – Dec 19 GST).
+// Automatically hides outside the annual New Year season (Jan 4 – Dec 25 GST).
 
 const STARS = [
   { left: "6%", top: "14%", size: 2.5, gold: true, dur: "3.8s", delay: "0s" },

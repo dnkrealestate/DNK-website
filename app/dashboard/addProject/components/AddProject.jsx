@@ -12,7 +12,34 @@ import { userPartnerServices } from "@/services/partnerServices";
 import { WWURL } from "@/url/axios";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
-import RichTextEditor from "../../components/ui/RichTextEditor";
+import RichTextEditor, { plainTextToHtml } from "../../components/ui/RichTextEditor";
+import AmenitiesEditor from "./AmenitiesEditor";
+import ProjectStepIndicator from "./ProjectStepIndicator";
+
+// Wizard steps (like the Distress Deals admin project form). All steps stay
+// mounted and only the current one is shown, so nothing typed is lost when
+// moving between them.
+const STEP_LABELS = ["Details", "Gallery", "Content & Location", "Amenities", "FAQs & SEO"];
+
+// The About text used to be split over three editors (about, about1, about2).
+// The form now has one editor: older projects' three parts are joined here
+// (each converted to HTML first, so plain-text parts keep their line breaks).
+// On save the joined text goes in `about` and about1/about2 are emptied, so
+// the project page shows the same text exactly once.
+function mergeAboutParts(project) {
+  return [project?.about, project?.about1, project?.about2]
+    .map((part) => plainTextToHtml(typeof part === "string" ? part.trim() : ""))
+    .filter((html) => html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim())
+    .join("");
+}
+
+// Fields the backend requires — all in step 1 ("Details").
+const REQUIRED_FIELDS = [
+  { key: "status", label: "Status" },
+  { key: "projectname", label: "Project Name" },
+  { key: "developer", label: "Developer" },
+  { key: "startingprice", label: "Starting Price" },
+];
 
 function SectionHeading({ title, description }) {
   return (
@@ -35,6 +62,15 @@ export default function AddProject({ mode = "create", user_id = null }) {
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [addAnotherAfterSave, setAddAnotherAfterSave] = useState(false);
+  const [step, setStep] = useState(1);
+  const lastStep = STEP_LABELS.length;
+  // Hides every card that isn't part of the current step.
+  const stepCls = (n) => (step === n ? "" : "hidden");
+  const goToStep = (n) => {
+    setStep(Math.min(Math.max(n, 1), lastStep));
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const { getPartnerR, getPartnerName } = userPartnerServices();
   const { postProjectList, putProjectList, getProjectByIdR, deleteProjectList } =
@@ -86,6 +122,7 @@ export default function AddProject({ mode = "create", user_id = null }) {
     point7: "",
     point8: "",
     runingstatus: "",
+    constructionStatus: "",
     youtubeid: "",
     developerlogo: "",
     projectlogo: "",
@@ -111,6 +148,9 @@ export default function AddProject({ mode = "create", user_id = null }) {
     q5: "",
     a5: "",
     isDraft: false,
+    // Features & amenities: { presetKey: true } + free-text extras.
+    amenities: {},
+    customAmenities: [],
   };
 
 
@@ -200,6 +240,22 @@ export default function AddProject({ mode = "create", user_id = null }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // The form uses noValidate (browsers can't focus required fields on a
+    // hidden step), so check the required fields here and jump to them.
+    const missing = REQUIRED_FIELDS.filter(
+      ({ key }) => !String(createProject[key] ?? "").trim()
+    );
+    if (missing.length) {
+      goToStep(1);
+      Swal.fire(
+        "Missing details",
+        `Please fill in: ${missing.map((m) => m.label).join(", ")} (step 1, Details).`,
+        "warning"
+      );
+      return;
+    }
+
     setSaving(true);
     try {
       const formdata = new FormData();
@@ -227,6 +283,16 @@ export default function AddProject({ mode = "create", user_id = null }) {
       });
       formdata.append("galleryMeta", JSON.stringify(galleryMeta));
 
+      // Amenities are an object/array, so they go as JSON strings.
+      const tickedAmenities = Object.fromEntries(
+        Object.entries(createProject.amenities || {}).filter(([, on]) => on === true)
+      );
+      formdata.append("amenities", JSON.stringify(tickedAmenities));
+      formdata.append(
+        "customAmenities",
+        JSON.stringify(Array.isArray(createProject.customAmenities) ? createProject.customAmenities : [])
+      );
+
       let response;
       const isUpdate = Boolean(createProject.id);
       if (isUpdate) {
@@ -237,9 +303,24 @@ export default function AddProject({ mode = "create", user_id = null }) {
       }
 
       if (response.success) {
-        Swal.fire("Success", isUpdate ? "Project updated." : "Project created.", "success");
+        Swal.fire({
+          toast: true,
+          position: "top-end",
+          icon: "success",
+          title: isUpdate
+            ? "Project updated"
+            : addAnotherAfterSave
+            ? "Project saved — ready for next!"
+            : "Project created",
+          showConfirmButton: false,
+          timer: 2500,
+        });
         if (isUpdate) {
           fetchProjectDetails(createProject.id);
+        } else if (addAnotherAfterSave) {
+          handleReset();
+          setAddAnotherAfterSave(false);
+          goToStep(1);
         } else {
           handleReset();
           router.push("/dashboard/addProject");
@@ -296,6 +377,7 @@ export default function AddProject({ mode = "create", user_id = null }) {
   };
 
   const handleReset = () => {
+    setStep(1);
     setCreateProject(initialState);
     setImageUrls({
       thumbnail: null,
@@ -342,7 +424,15 @@ export default function AddProject({ mode = "create", user_id = null }) {
       const project = response.data;
       // Existing image fields already resolve via `WWURL + createProject.<field>` in the
       // markup below, so imageUrls only needs to hold freshly-selected local blob previews.
-      setCreateProject({ ...project, id: project._id });
+      setCreateProject({
+        ...project,
+        id: project._id,
+        about: mergeAboutParts(project),
+        about1: "",
+        about2: "",
+        amenities: project.amenities && typeof project.amenities === "object" ? project.amenities : {},
+        customAmenities: Array.isArray(project.customAmenities) ? project.customAmenities : [],
+      });
       setImageUrls({
         thumbnail: null,
         coverimage: null,
@@ -416,8 +506,14 @@ export default function AddProject({ mode = "create", user_id = null }) {
         method="POST"
         encType="multipart/form-data"
         onSubmit={handleSubmit}
+        noValidate
+        // Enter in a text box shouldn't submit the whole wizard early.
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault();
+        }}
       >
-        <Card className="p-6">
+        <ProjectStepIndicator step={step} labels={STEP_LABELS} onJump={goToStep} />
+        <Card className={`p-6 ${stepCls(1)}`}>
         <SectionHeading
           title="Media & Branding"
           description="Thumbnail and project logo shown across listing cards."
@@ -497,24 +593,41 @@ export default function AddProject({ mode = "create", user_id = null }) {
         </div>
         </Card>
 
-        <Card className="p-6">
+        <Card className={`p-6 ${stepCls(1)}`}>
         <SectionHeading
           title="Classification & Status"
           description="How this listing is categorized and its key facts."
         />
-        <label className="mb-1.5 block text-sm font-medium text-[#33394B]">Project Runing Status</label>
+        <label className="mb-1.5 block text-sm font-medium text-[#33394B]">Project Running Status</label>
         <select
-          placeholder="Type "
           onChange={handleChange}
           name="runingstatus"
-          value={createProject.runingstatus || ""}
-          type="text"
+          value={(createProject.runingstatus || "").trim()}
           className="w-full rounded-lg border border-[#D7DCE3] bg-white px-3.5 py-2.5 text-sm text-[#1A2233] placeholder:text-[#9AA4B2] transition-colors focus:border-[#0F2C45] focus:outline-none focus:ring-2 focus:ring-[#0F2C45]/10 mb-5"
         >
-          <option value={" "}></option>
-          <option value={"newlaunch"}>New Launch</option>
-          <option value={"soldout"}>Sold Out</option>
+          <option value="">None</option>
+          <option value="newlaunch">New Launch</option>
+          <option value="soldout">Sold Out</option>
         </select>
+
+        <label className="mb-1.5 block text-sm font-medium text-[#33394B]">Construction Status</label>
+        <select
+          onChange={handleChange}
+          name="constructionStatus"
+          value={(createProject.constructionStatus || "").trim()}
+          className="w-full rounded-lg border border-[#D7DCE3] bg-white px-3.5 py-2.5 text-sm text-[#1A2233] placeholder:text-[#9AA4B2] transition-colors focus:border-[#0F2C45] focus:outline-none focus:ring-2 focus:ring-[#0F2C45]/10 mb-1.5"
+        >
+          <option value="">Auto (by handover date)</option>
+          <option value="under-construction">Under Construction</option>
+          <option value="ready-to-move">Ready to Move</option>
+          <option value="handed-over">Handed Over</option>
+          <option value="completed">Completed</option>
+          <option value="upcoming">Upcoming</option>
+          <option value="on-hold">On Hold</option>
+        </select>
+        <p className="mb-5 text-xs text-[#6B7280]">
+          When set to Auto, &ldquo;New Launch&rdquo; and &ldquo;Under Construction&rdquo; badges hide automatically once the handover year has passed.
+        </p>
         <label className="mb-1.5 block text-sm font-medium text-[#33394B]">Status *</label>
         <select
           placeholder="Status"
@@ -781,7 +894,7 @@ export default function AddProject({ mode = "create", user_id = null }) {
         />
         </Card>
 
-        <Card className="p-6">
+        <Card className={`p-6 ${stepCls(2)}`}>
         <SectionHeading
           title="Banner & Gallery"
           description="Hero banner, mobile cover, and gallery images for the project page."
@@ -1054,7 +1167,7 @@ export default function AddProject({ mode = "create", user_id = null }) {
         </div>
         </Card>
 
-        <Card className="p-6">
+        <Card className={`p-6 ${stepCls(3)}`}>
         <SectionHeading
           title="Content"
           description="Headline and about copy shown on the project page."
@@ -1079,29 +1192,20 @@ export default function AddProject({ mode = "create", user_id = null }) {
           className="w-full rounded-lg border border-[#D7DCE3] bg-white px-3.5 py-2.5 text-sm text-[#1A2233] placeholder:text-[#9AA4B2] transition-colors focus:border-[#0F2C45] focus:outline-none focus:ring-2 focus:ring-[#0F2C45]/10 mb-5"
         />
 
-        <label className="mb-1.5 block text-sm font-medium text-[#33394B]">About Paragraph 1</label>
+        <label className="mb-1.5 block text-sm font-medium text-[#33394B]">About the Project</label>
+        <p className="mb-2 text-xs text-[#8791A1]">
+          Write the full About text here, with as many paragraphs, lists or tables as you need.
+          Older projects&apos; three paragraphs are combined into this editor automatically.
+        </p>
         <RichTextEditor
-          placeholder="About Paragraph 1"
+          placeholder="Describe the project: lifestyle, design, location highlights…"
+          size="large"
           value={createProject.about || ""}
           onChange={(html) => setCreateProject((prev) => ({ ...prev, about: html }))}
         />
-
-        <label className="mb-1.5 block text-sm font-medium text-[#33394B]">About Paragraph 2</label>
-        <RichTextEditor
-          placeholder="About Paragraph 2"
-          value={createProject.about1 || ""}
-          onChange={(html) => setCreateProject((prev) => ({ ...prev, about1: html }))}
-        />
-
-        <label className="mb-1.5 block text-sm font-medium text-[#33394B]">About Paragraph 3</label>
-        <RichTextEditor
-          placeholder="About Paragraph 3"
-          value={createProject.about2 || ""}
-          onChange={(html) => setCreateProject((prev) => ({ ...prev, about2: html }))}
-        />
         </Card>
 
-        <Card className="p-6">
+        <Card className={`p-6 ${stepCls(3)}`}>
         <SectionHeading
           title="Location & Nearby"
           description="Where the project is, and what's close by."
@@ -1224,7 +1328,7 @@ export default function AddProject({ mode = "create", user_id = null }) {
         </div>
         </Card>
 
-        <Card className="p-6">
+        <Card className={`p-6 ${stepCls(3)}`}>
         <SectionHeading
           title="Key Highlights"
           description="Short bullet points shown as project highlights."
@@ -1305,7 +1409,19 @@ export default function AddProject({ mode = "create", user_id = null }) {
         />
         </Card>
 
-        <Card className="p-6">
+        <Card className={`p-6 ${stepCls(4)}`}>
+          <SectionHeading
+            title="Features & Amenities"
+            description="Tick what this project offers, or add your own. If nothing is selected, the project page keeps showing the default amenities."
+          />
+          <AmenitiesEditor
+            amenities={createProject.amenities || {}}
+            customAmenities={createProject.customAmenities || []}
+            onChange={(next) => setCreateProject((prev) => ({ ...prev, ...next }))}
+          />
+        </Card>
+
+        <Card className={`p-6 ${stepCls(5)}`}>
         <SectionHeading
           title="FAQs"
           description="Up to five frequently asked questions for this project."
@@ -1423,7 +1539,7 @@ export default function AddProject({ mode = "create", user_id = null }) {
         </div>
         </Card>
 
-        <Card className="p-6">
+        <Card className={`p-6 ${stepCls(5)}`}>
         <SectionHeading
           title="SEO & Description"
           description="Search keywords and the full project description."
@@ -1475,13 +1591,49 @@ export default function AddProject({ mode = "create", user_id = null }) {
           <Button type="button" variant="secondary" onClick={handleReset}>
             Clear
           </Button>
-          <Button type="submit" loading={saving}>
-            {createProject.isDraft
-              ? "Save Draft"
-              : isEditMode
-              ? "Update & Publish"
-              : "Publish Project"}
-          </Button>
+          {step > 1 && (
+            <Button type="button" variant="secondary" onClick={() => goToStep(step - 1)}>
+              Previous
+            </Button>
+          )}
+          {/* New projects save on the last step; when editing, saving is
+              allowed from any step so a quick fix doesn't need the whole wizard. */}
+          {(step === lastStep || isEditMode) && (
+            <>
+              {!isEditMode && (
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  loading={saving && addAnotherAfterSave}
+                  disabled={saving}
+                  onClick={() => setAddAnotherAfterSave(true)}
+                >
+                  Save &amp; Add Another
+                </Button>
+              )}
+              <Button
+                type="submit"
+                loading={saving && !addAnotherAfterSave}
+                disabled={saving}
+                onClick={() => setAddAnotherAfterSave(false)}
+              >
+                {createProject.isDraft
+                  ? "Save Draft"
+                  : isEditMode
+                  ? "Update & Publish"
+                  : "Publish Project"}
+              </Button>
+            </>
+          )}
+          {step < lastStep && (
+            <Button
+              type="button"
+              variant={isEditMode ? "secondary" : undefined}
+              onClick={() => goToStep(step + 1)}
+            >
+              Next: {STEP_LABELS[step]}
+            </Button>
+          )}
         </div>
       </form>
     </div>

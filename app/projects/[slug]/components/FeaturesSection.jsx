@@ -7,9 +7,14 @@ import gym from "@/public/assets/icons/weights.webp";
 import park from "@/public/assets/icons/park.webp";
 import restro from "@/public/assets/icons/restaurant.webp";
 import Image from "next/image";
+import { getProjectAmenities } from "@/utils/amenities";
 
 export default function FeaturesSection({ projectId }) {
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const projectAmenities = getProjectAmenities(projectId);
+  const aboutParts = [projectId?.about, projectId?.about1, projectId?.about2].filter(
+    (part) => typeof part === "string" && part.trim()
+  );
  const handleReadAll = (texts) => {
   if (!texts || texts.length === 0) return;
 
@@ -53,11 +58,26 @@ export default function FeaturesSection({ projectId }) {
   };
   return (
     <>
-      {projectId.about && (
+      {aboutParts.length > 0 && (
         <div>
           <h2 className="text-[#ffffff] text-left text-[1rem] sm:text-[1.4rem] font-semibold mb-4 mt-3">
             Features & amenities
           </h2>
+          {projectAmenities.length > 0 ? (
+            // Amenities chosen for this project in the dashboard.
+            <ul className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4 list-none p-0">
+              {projectAmenities.map(({ key, label, icon: Icon }) => (
+                <li
+                  key={key}
+                  className="text-[#ffffff] w-full flex items-center justify-center gap-2 rounded-md border border-[#ffffff] p-2 text-center"
+                >
+                  <Icon aria-hidden="true" className="shrink-0 text-[1.4rem] md:text-[1.6rem] text-[#FAC25A]" />
+                  <p className="text-[#ffffff] m-0">{label}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+          // Default list, shown for projects with no amenities chosen yet.
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
             <div className="text-[#ffffff] w-full flex items-center justify-center gap-2 rounded-md border border-[#ffffff] p-2">
               <Image
@@ -126,14 +146,13 @@ export default function FeaturesSection({ projectId }) {
               <p className="text-[#ffffff] m-0">Restaurants</p>
             </div>
           </div>
+          )}
           {/* Play/Pause button */}
           <button
             onClick={() =>
               handleReadAll([
                 `Life style at ${projectId?.projectname}`,
-                stripHtml(projectId?.about),
-                stripHtml(projectId?.about1),
-                stripHtml(projectId?.about2),
+                ...aboutParts.map(stripHtml),
               ])
             }
             className="bg-gray-800 text-white px-2 py-1 rounded text-[0.8rem] mb-2"
@@ -144,18 +163,15 @@ export default function FeaturesSection({ projectId }) {
             Life style at {projectId?.projectname}
           </h2>
 
-          <div
-            className="rich-content text-justify"
-            dangerouslySetInnerHTML={{ __html: projectId?.about }}
-          ></div>
-          <div
-            className="rich-content text-justify"
-            dangerouslySetInnerHTML={{ __html: projectId?.about1 }}
-          ></div>
-          <div
-            className="rich-content text-justify"
-            dangerouslySetInnerHTML={{ __html: projectId?.about2 }}
-          ></div>
+          {/* New/edited projects keep all their About text in `about`;
+              older projects may still have it split across about1/about2. */}
+          {aboutParts.map((html, i) => (
+            <div
+              key={i}
+              className="rich-content text-justify"
+              dangerouslySetInnerHTML={{ __html: html }}
+            ></div>
+          ))}
           <h2 className="text-[#ffffff] text-left text-[1rem] sm:text-[1rem] font-semibold mb-2">
             {projectId?.pointhead}
           </h2>

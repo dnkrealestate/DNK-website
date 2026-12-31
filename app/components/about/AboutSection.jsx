@@ -1,37 +1,23 @@
 import React from "react";
 import aboutImg from "@/public/assets/home-page/about_home_img_1.webp";
 import Link from "next/link";
-import Image from "next/image";
 import { WWURL } from "@/url/axios";
+import AboutAnimatedVisual from "./AboutAnimatedVisual";
 
-export const AboutSection = ({banner}) => {
-
-   const imageUrl = banner?.aboutImage ? (
-    `${WWURL}${banner.aboutImage}`
-  ) : (
-    <div className="absolute h-full w-full bg-gray-600 animate-pulse"></div>
-  );
+export const AboutSection = ({ banner }) => {
+  const imageUrl = banner?.aboutImage ? `${WWURL}${banner.aboutImage}` : aboutImg;
 
   return (
     <div className="about-section w-full bg-[#040406] flex items-center justify-center">
-      <div className="container max-w-[1240px] py-5  px-4  md:py-9 grid  md:grid-cols-2 relative ">
-        <div className="md:block hidden">
-          <Image
-            className="w-[80%] order-last md:order-first md:w-[80%] m-auto "
+      <div className="container max-w-[1240px] py-5 px-4 md:py-9 grid md:grid-cols-2 relative items-center gap-6 md:gap-0">
+        <div className="order-2 md:order-1 mt-2 md:mt-0">
+          <AboutAnimatedVisual
             src={imageUrl}
             alt="Dubai burj al arab, Dubai hills villas for sale, off plan, Real estate, villa, apartment"
-            width={400}
-            height={400}
-            priority
-            quality={75}
-            style={{
-              objectFit: "cover",
-              display: "block",
-            }}
           />
         </div>
 
-        <div>
+        <div className="order-1 md:order-2">
           <div className="flex items-end justify-start mb-2">
             <h3 className="load-text m-0">Who we are</h3>
             <span className="loadDot dot1"></span>

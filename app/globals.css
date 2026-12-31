@@ -1,3 +1,11 @@
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -849,15 +857,50 @@ table th {
   color: #040612;
 }
 
-.pagination-block ul li {
-  border: 1px solid #fff;
-  padding: 3px 7px;
-}
-
 .pagination-block ul {
   align-items: center;
-  display: flex;
-  gap: 10px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  background: #0d0e13;
+  border: 1px solid rgba(250, 194, 90, 0.22);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.9);
+}
+
+.pagination-block ul li {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  min-width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.8);
+  transition: all 180ms ease;
+}
+
+.pagination-block ul li:hover:not(.active):not(.disabled) {
+  border-color: rgba(250, 194, 90, 0.4);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.pagination-block ul li.active {
+  background: linear-gradient(90deg, #ffc700 0%, #ce8745 100%);
+  border-color: transparent;
+  color: #040612;
+  font-weight: 700;
+  box-shadow: 0 6px 18px -4px rgba(250, 194, 90, 0.48);
+}
+
+.pagination-block ul li.disabled {
+  opacity: 0.35;
+  pointer-events: none;
 }
 @keyframes FadeOut {
   0% {
